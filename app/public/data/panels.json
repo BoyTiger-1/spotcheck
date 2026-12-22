@@ -1,0 +1,76 @@
+{
+  "note": "Published panels are reproduced as variant lists only, from the cited open publications. Generated panels are computed in the browser from gnomAD v4.1.0 allele counts.",
+  "presets": {
+    "CFTR": [
+      {
+        "id": "f508del",
+        "name": "F508del alone",
+        "detail": "Two US newborn screening programmes use a single-variant second tier.",
+        "source": "McGarry et al. 2023, Pediatr Pulmonol 58:465-474",
+        "variants": ["c.1521_1523del"]
+      },
+      {
+        "id": "acmg23",
+        "name": "ACMG-23 (2004)",
+        "detail": "The 23-variant minimum panel used for CF carrier screening from 2001 until the 2023 update, and still the basis of several state newborn screening panels.",
+        "source": "Watson et al. 2004, Genet Med 6:387-391; variant list as tabulated in McGarry et al. 2023",
+        "variants": ["c.1521_1523del", "c.1624G>T", "c.1652G>A", "c.3846G>A", "c.3909C>G", "c.1657C>T",
+          "c.489+1G>T", "c.1585-1G>A", "c.350G>A", "c.3484C>T", "c.1040G>C", "c.1364C>A", "c.1519_1521del",
+          "c.3717+12191C>T", "c.2657+5G>A", "c.2988+1G>A", "c.1766+1G>A", "c.2052del", "c.579+1G>T",
+          "c.948del", "c.254G>A", "c.1000C>T", "c.1679G>C"]
+      }
+    ],
+    "HBB": [
+      {
+        "id": "hbs",
+        "name": "HbS alone",
+        "detail": "Sickle haemoglobin only, the single variant most programmes started from.",
+        "source": "Variant classification from ClinVar; frequencies from gnomAD v4.1.0",
+        "variants": ["c.20A>T"]
+      },
+      {
+        "id": "trio",
+        "name": "HbS + HbC + HbE",
+        "detail": "The three structural haemoglobin variants reported by most haemoglobinopathy programmes.",
+        "source": "Variant classification from ClinVar; frequencies from gnomAD v4.1.0",
+        "variants": ["c.20A>T", "c.19G>A", "c.364G>C"]
+      }
+    ],
+    "GJB2": [
+      {
+        "id": "g35del",
+        "name": "c.35delG alone",
+        "detail": "The single commonest DFNB1 allele in European ancestry populations.",
+        "source": "Variant classification from ClinVar; frequencies from gnomAD v4.1.0",
+        "variants": ["c.35del"]
+      }
+    ],
+    "ACADM": [
+      {
+        "id": "k329e",
+        "name": "c.985A>G alone",
+        "detail": "The classic MCAD deficiency variant, long used as a confirmatory single-variant test.",
+        "source": "Variant classification from ClinVar; frequencies from gnomAD v4.1.0",
+        "variants": ["c.985A>G"]
+      }
+    ]
+  },
+  "legacy": {
+    "CFTR": {
+      "F508del": "c.1521_1523del", "deltaF508": "c.1521_1523del", "G542X": "c.1624G>T", "G551D": "c.1652G>A",
+      "W1282X": "c.3846G>A", "N1303K": "c.3909C>G", "R553X": "c.1657C>T", "621+1G>T": "c.489+1G>T",
+      "1717-1G>A": "c.1585-1G>A", "R117H": "c.350G>A", "R1162X": "c.3484C>T", "R347P": "c.1040G>C",
+      "A455E": "c.1364C>A", "I507del": "c.1519_1521del", "3849+10kbC>T": "c.3717+12191C>T",
+      "2789+5G>A": "c.2657+5G>A", "3120+1G>A": "c.2988+1G>A", "1898+1G>A": "c.1766+1G>A",
+      "2184delA": "c.2052del", "711+1G>T": "c.579+1G>T", "1078delT": "c.948del", "G85E": "c.254G>A",
+      "R334W": "c.1000C>T", "R560T": "c.1679G>C", "5T": "c.1210-11T>G", "G85V": "c.254G>T"
+    },
+    "HBB": { "HbS": "c.20A>T", "HbC": "c.19G>A", "HbE": "c.364G>C", "Hb S": "c.20A>T" },
+    "GJB2": { "35delG": "c.35del", "167delT": "c.167del", "235delC": "c.235del", "V37I": "c.109G>A", "M34T": "c.101T>C" },
+    "ACADM": { "K329E": "c.985A>G", "Y42H": "c.199T>C" },
+    "PAH": { "R408W": "c.1222C>T", "IVS10-11G>A": "c.1066-11G>A", "R261Q": "c.782G>A" },
+    "GALT": { "Q188R": "c.563A>G", "K285N": "c.855G>T", "S135L": "c.404C>T", "Duarte": "c.940A>G" },
+    "ATP7B": { "H1069Q": "c.3207C>A", "R778L": "c.2333G>T" },
+    "BTD": { "D444H": "c.1330G>C", "Q456H": "c.1368A>C" }
+  }
+}

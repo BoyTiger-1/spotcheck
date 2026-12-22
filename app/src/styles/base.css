@@ -88,6 +88,12 @@ header.top {
 .brand { display: flex; align-items: center; gap: 0.55rem; font-size: 1.05rem; letter-spacing: -0.02em; text-decoration: none; }
 .brand .mark { width: 15px; height: 15px; border-radius: 50%; background: var(--found); box-shadow: 0 0 0 4px rgba(242, 181, 68, 0.14); flex: none; }
 nav.main { display: flex; gap: 1.1rem; flex-wrap: wrap; margin-left: auto; }
+@media (max-width: 760px) {
+  header.top { gap: 0.9rem; padding: 0.7rem var(--margin); }
+  nav.main { flex-wrap: nowrap; overflow-x: auto; gap: 0.95rem; scrollbar-width: none; margin-left: 0; }
+  nav.main::-webkit-scrollbar { display: none; }
+  nav.main a { white-space: nowrap; font-size: 0.9rem; }
+}
 nav.main a { font-size: 0.95rem; text-decoration: none; color: var(--ink-60); padding-bottom: 2px; border-bottom: 1px solid transparent; }
 nav.main a:hover { color: var(--ink); }
 nav.main a[aria-current='page'] { color: var(--ink); border-bottom-color: var(--found); }

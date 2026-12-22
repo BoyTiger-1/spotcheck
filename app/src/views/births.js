@@ -1,7 +1,7 @@
 import { h, pct, popShort, popLabel, tableView, stat, download, toast, num } from '../ui.js';
 import { loadGene } from '../data.js';
 import { births, detection, buildPanel, normaliseMix, epidemiology, outcomes, poolVariants } from '../model.js';
-import { state, update } from '../state.js';
+import { state, update, useGene } from '../state.js';
 
 const MIXES = {
   'Even across groups': { nfe: 12.5, afr: 12.5, amr: 12.5, eas: 12.5, sas: 12.5, asj: 12.5, mid: 12.5, fin: 12.5 },
@@ -10,14 +10,15 @@ const MIXES = {
 };
 
 export default async function birthsView({ root, params, index, panels }) {
-  if (params.get('g') && index.genes[params.get('g')]) update({ gene: params.get('g') }, { quiet: true });
+  if (params.get('g') && index.genes[params.get('g')]) useGene(params.get('g'));
   let gene = await loadGene(state.gene);
   let k = Math.max(5, Math.min(60, state.panel.length || 23));
   const out = h('div');
   const mixBox = h('div.mixgrid');
+  const statsSlot = h('div.birthstats');
 
   const geneSel = h('select', { 'aria-label': 'Gene',
-    onChange: async (e) => { update({ gene: e.target.value }, { quiet: true }); gene = await loadGene(e.target.value); draw(); } },
+    onChange: async (e) => { useGene(e.target.value); gene = await loadGene(e.target.value); draw(); } },
     Object.values(index.genes).map((g) => h('option', { value: g.gene, selected: g.gene === gene.gene }, `${g.gene} — ${g.disease}`)));
 
   root.append(h('div.page', {},
@@ -31,7 +32,7 @@ export default async function birthsView({ root, params, index, panels }) {
       h('div.hero-btns.no-print', { style: { margin: '0 0 1.25rem' } },
         Object.keys(MIXES).map((name) => h('button.btn.sm', { onClick: () => { update({ mix: { ...MIXES[name] } }); renderMix(); draw(); } }, name)),
         h('label.hero-slider', { style: { minWidth: '220px' } }, h('span.meta', {}, 'Gene'), geneSel)),
-      mixBox),
+      h('div.birthsplit', {}, mixBox, statsSlot)),
     out));
 
   function renderMix() {
@@ -63,13 +64,15 @@ export default async function birthsView({ root, params, index, panels }) {
     const best = results[results.length - 1];
     const epi = epidemiology(gene, opt);
 
+    statsSlot.replaceChildren(
+      stat(base.b.per100k.toFixed(1), `babies per 100,000 born with ${gene.disease.toLowerCase()} in this mix`),
+      stat(base.b.missed100k.toFixed(1), 'of them whose screen would find no variant at all, with your current panel', { tone: 'bad' }),
+      stat(base.b.per100k ? pct(base.b.missed100k / base.b.per100k) : '0%',
+        'of affected babies in this mix would have a screen that finds nothing', { tone: 'bad' }),
+      stat(best.b.missed100k.toFixed(1), 'missed per 100,000 if every known pathogenic variant were on the panel',
+        { sub: `${base.panel.length} of ${n} known variants are on your panel` }));
+
     out.replaceChildren(
-      h('div.block', {},
-        h('div.stats4', {},
-          stat(base.b.per100k.toFixed(1), `babies per 100,000 born with ${gene.disease.toLowerCase()} in this mix`),
-          stat(base.b.missed100k.toFixed(1), 'of them whose screen would find no variant at all, with your current panel', { tone: 'bad' }),
-          stat(best.b.missed100k.toFixed(1), 'missed if every known pathogenic variant were on the panel'),
-          stat(`${base.panel.length}`, 'variants on your current panel', { sub: `${n} known for this gene` }))),
       h('div.block', {},
         h('h2', {}, 'Where the missed babies are'),
         h('p.lead', {}, 'Each spot is one affected newborn per million births in this mix, grouped by ancestry. ',

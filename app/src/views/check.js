@@ -1,7 +1,7 @@
 import { h, pct, popShort, popLabel, detectionChart, tableView, toast, download } from '../ui.js';
 import { loadGene } from '../data.js';
 import { parsePanel, detection, outcomes, buildPanel, poolVariants } from '../model.js';
-import { state, update, setPanel } from '../state.js';
+import { state, update, useGene, setPanel } from '../state.js';
 
 const SAMPLE = `# paste a panel: one variant per line, or comma separated
 F508del
@@ -16,14 +16,14 @@ R1162X
 R347P`;
 
 export default async function check({ root, params, index, panels }) {
-  if (params.get('g') && index.genes[params.get('g')]) update({ gene: params.get('g') }, { quiet: true });
+  if (params.get('g') && index.genes[params.get('g')]) useGene(params.get('g'));
   let gene = await loadGene(state.gene);
   const result = h('div');
   const box = h('textarea', { spellcheck: 'false', 'aria-label': 'Your variant list',
     placeholder: 'c.1521_1523del, p.Gly542Ter, 7-117559590-ATCT-A, F508del …' });
 
   const geneSel = h('select', { 'aria-label': 'Gene',
-    onChange: async (e) => { update({ gene: e.target.value }, { quiet: true }); gene = await loadGene(e.target.value); run(); } },
+    onChange: async (e) => { useGene(e.target.value); gene = await loadGene(e.target.value); run(); } },
     Object.values(index.genes).map((g) => h('option', { value: g.gene, selected: g.gene === gene.gene }, `${g.gene} — ${g.disease}`)));
 
   root.append(h('div.page', {},
@@ -56,8 +56,27 @@ export default async function check({ root, params, index, panels }) {
         h('p.meta', {}, 'This page does not accept personal genetic data'),
         h('p.lead', {}, 'A panel is a list of variant names, not anyone\'s genome. ',
           'Spotcheck has no server to send data to and no account system; everything you see is computed by the JavaScript in this page. ',
-          'If you ever paste something private into a web tool, check that first.'))),
+          'If you ever paste something private into a web tool, check that first.'),
+        compareBox())),
     result));
+
+  function compareBox() {
+    const presets = panels.presets[gene.gene] || [];
+    const extra = [
+      { name: 'Commonest 23 by frequency', variants: buildPanel(gene, 23, 'frequency', state.opt) },
+      { name: 'Equity-first 23', variants: buildPanel(gene, 23, 'maximin', state.opt) }
+    ];
+    const rows = [...presets, ...extra].map((p) => {
+      const d = detection(gene, p.variants, state.opt);
+      const worst = state.opt.pops.reduce((a, q) => (d[q] < d[a] ? q : a), state.opt.pops[0]);
+      return h('tr', {}, h('td', {}, p.name), h('td.num', {}, p.variants.length),
+        h('td.num', {}, `${popShort(worst)} ${pct(d[worst])}`));
+    });
+    return h('div', { style: { marginTop: '2rem' } },
+      h('p.meta', {}, `For comparison \u00b7 ${gene.gene}`),
+      h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, 'Panel'), h('th.num', {}, 'Variants'), h('th.num', {}, 'Worst-served group'))),
+        h('tbody', {}, rows)));
+  }
 
   function run() {
     const text = box.value.trim();

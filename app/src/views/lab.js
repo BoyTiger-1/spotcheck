@@ -4,12 +4,12 @@ import { SpotField } from '../spots.js';
 import {
   detection, pool, poolVariants, outcomes, buildPanel, nextBest, epidemiology, MAIN_POPS, POPS
 } from '../model.js';
-import { state, update, setPanel, togglePanelVariant, savePanel, shareURL, applyShared } from '../state.js';
+import { state, update, useGene, setPanel, togglePanelVariant, savePanel, shareURL, applyShared } from '../state.js';
 
 const consequence = (c) => (c || '').replace(/_variant$/, '').replace(/_/g, ' ');
 
 export default async function lab({ root, params, index, panels }) {
-  if (params.get('g') && index.genes[params.get('g')]) update({ gene: params.get('g') }, { quiet: true });
+  if (params.get('g') && index.genes[params.get('g')]) useGene(params.get('g'));
   let gene = await loadGene(state.gene);
   let shared = applyShared(params, gene);
   if (!state.panel.length || (!shared && !poolVariants(gene, state.opt).some((v) => state.panel.includes(v.c)))) {
@@ -40,10 +40,12 @@ export default async function lab({ root, params, index, panels }) {
       Object.values(index.genes).map((g) =>
         h('button', { type: 'button', 'aria-pressed': g.gene === gene.gene ? 'true' : 'false',
           onClick: async () => {
-            update({ gene: g.gene }, { quiet: true });
+            useGene(g.gene);
             gene = await loadGene(g.gene);
-            const preset = panels.presets[g.gene]?.[0];
-            setPanel(preset ? preset.variants : buildPanel(gene, 10, 'frequency', state.opt));
+            if (!state.panel.length) {
+              const preset = panels.presets[g.gene]?.slice(-1)[0];
+              setPanel(preset ? preset.variants : buildPanel(gene, 10, 'frequency', state.opt));
+            }
             compare = null;
             field.setData(gene, state.opt.pops, state.opt);
             renderRail(); renderAll();

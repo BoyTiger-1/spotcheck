@@ -33,7 +33,7 @@ export default async function saved({ root, index }) {
             `${s.gene} · ${panel.length} variants · worst-served ${popShort(worst)} ${pct(d[worst])} · `,
             `${pct(outcomes(d[worst]).atLeastOne)} chance of seeing a variant in an affected newborn there · saved ${new Date(s.when).toLocaleDateString()}`)),
         h('div.hero-btns', {},
-          h('button.btn.sm', { onClick: () => { update({ gene: s.gene }, { quiet: true }); setPanel(panel); location.hash = '#/lab'; } }, 'Open'),
+          h('button.btn.sm', { onClick: () => { useGene(s.gene); setPanel(panel); location.hash = '#/lab'; } }, 'Open'),
           h('button.btn.sm', { onClick: async () => {
             const url = new URL(location.href);
             url.hash = `#/lab?g=${s.gene}&p=${encodeURIComponent(s.code)}`;

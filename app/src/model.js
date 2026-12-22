@@ -265,7 +265,8 @@ export function parsePanel(text, gene, legacy = {}) {
   const legacyMap = new Map(Object.entries(legacy).map(([k, c]) => [k.toLowerCase(), c]));
   const matched = [], unmatched = [];
   const seen = new Set();
-  for (let tok of String(text).split(/[\n,;\t]+/)) {
+  const body = String(text).split('\n').filter((l) => !/^\s*#/.test(l)).join('\n');
+  for (let tok of body.split(/[\n,;\t]+/)) {
     tok = tok.trim().replace(/^["']|["']$/g, '');
     if (!tok || /^(variant|hgvs|name|panel|#)/i.test(tok)) continue;
     const k = tok.toLowerCase().replace(/\s+/g, '');

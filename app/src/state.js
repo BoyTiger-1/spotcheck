@@ -4,6 +4,7 @@ const KEY = 'spotcheck.v1';
 
 const defaults = () => ({
   gene: 'CFTR',
+  panels: {},
   panel: [],
   opt: { vvcc: false, minStars: 1, pops: [...MAIN_POPS] },
   mix: { nfe: 50, afr: 14, amr: 19, eas: 6, sas: 6, asj: 2, mid: 2, fin: 1 },
@@ -14,7 +15,9 @@ function load() {
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) || '{}');
     const d = defaults();
-    return { ...d, ...raw, opt: { ...d.opt, ...(raw.opt || {}) }, mix: { ...d.mix, ...(raw.mix || {}) } };
+    const st = { ...d, ...raw, opt: { ...d.opt, ...(raw.opt || {}) }, mix: { ...d.mix, ...(raw.mix || {}) }, panels: { ...(raw.panels || {}) } };
+    st.panel = st.panels[st.gene] || st.panel || [];
+    return st;
   } catch { return defaults(); }
 }
 
@@ -31,11 +34,23 @@ export function update(patch, { persist = true, quiet = false } = {}) {
 
 export function save() {
   try {
-    localStorage.setItem(KEY, JSON.stringify({ gene: state.gene, panel: state.panel, opt: state.opt, mix: state.mix, saved: state.saved }));
+    localStorage.setItem(KEY, JSON.stringify({ gene: state.gene, panel: state.panel, panels: state.panels, opt: state.opt, mix: state.mix, saved: state.saved }));
   } catch { /* private mode: the app still works, it just will not remember */ }
 }
 
-export function setPanel(list) { update({ panel: [...new Set(list)] }); }
+/** Panels are kept per gene, so switching gene and back keeps your work. */
+export function setPanel(list, gene = state.gene) {
+  const panel = [...new Set(list)];
+  state.panels[gene] = panel;
+  update({ panel: gene === state.gene ? panel : state.panel, panels: state.panels });
+}
+
+export function panelFor(gene) { return state.panels[gene] || []; }
+
+export function useGene(gene) {
+  state.gene = gene;
+  update({ gene, panel: state.panels[gene] || [] });
+}
 
 export function togglePanelVariant(c) {
   const s = new Set(state.panel);

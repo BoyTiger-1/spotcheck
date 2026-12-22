@@ -70,5 +70,17 @@ async function render() {
   document.title = route.path === '/' ? 'Spotcheck — who your screening panel misses' : `${route.label} · Spotcheck`;
 }
 
+// Tables can be wider than a phone. Wrap any table in a scrolling box so the
+// page itself never scrolls sideways, whatever a view renders.
+function wrapTables() {
+  for (const t of main.querySelectorAll('table')) {
+    if (t.parentElement?.classList.contains('tablescroll')) continue;
+    const box = h('div.tablescroll');
+    t.replaceWith(box);
+    box.append(t);
+  }
+}
+new MutationObserver(() => wrapTables()).observe(main, { childList: true, subtree: true });
+
 window.addEventListener('hashchange', render);
 render();

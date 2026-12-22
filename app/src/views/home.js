@@ -2,7 +2,7 @@ import { h, pct, popShort, detectionChart, stat, tableView } from '../ui.js';
 import { loadGene, loadAll } from '../data.js';
 import { SpotField } from '../spots.js';
 import { detection, buildPanel, outcomes, costOfEquity, MAIN_POPS, epidemiology } from '../model.js';
-import { state, setPanel, update } from '../state.js';
+import { state, setPanel, useGene } from '../state.js';
 
 const OPT = { vvcc: false, minStars: 1, pops: MAIN_POPS };
 const worstOf = (d) => MAIN_POPS.reduce((a, p) => (d[p] < d[a] ? p : a), MAIN_POPS[0]);
@@ -149,7 +149,7 @@ export default async function home({ root, index, panels }) {
     return h('a.doitem', { href }, h('h3.sub', {}, title), h('p', {}, text), h('span.meta', {}, 'open →'));
   }
 
-  update({ gene: 'CFTR' }, { quiet: true });
+  useGene('CFTR');
   if (!state.panel.length) setPanel(acmg.variants);
 
   return { destroy() { ro.disconnect(); field.destroy(); } };

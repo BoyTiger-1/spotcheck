@@ -2,10 +2,10 @@ import { h, pct, popShort, popLabel, lineChart, tableView, stat, toast } from '.
 import { loadGene } from '../data.js';
 import { SpotField } from '../spots.js';
 import { frontier, detection, buildPanel, costOfEquity, poolVariants, outcomes } from '../model.js';
-import { state, update, setPanel } from '../state.js';
+import { state, update, useGene, setPanel } from '../state.js';
 
 export default async function design({ root, params, index, panels }) {
-  if (params.get('g') && index.genes[params.get('g')]) update({ gene: params.get('g') }, { quiet: true });
+  if (params.get('g') && index.genes[params.get('g')]) useGene(params.get('g'));
   let gene = await loadGene(state.gene);
   let k = Math.max(5, Math.min(60, state.panel.length || 23));
   let kmax = 80;
@@ -17,7 +17,7 @@ export default async function design({ root, params, index, panels }) {
   const tailBox = h('div');
 
   const geneSel = h('select', { 'aria-label': 'Gene',
-    onChange: async (e) => { update({ gene: e.target.value }, { quiet: true }); gene = await loadGene(e.target.value); field.setData(gene, state.opt.pops, state.opt); draw(); } },
+    onChange: async (e) => { useGene(e.target.value); gene = await loadGene(e.target.value); field.setData(gene, state.opt.pops, state.opt); draw(); } },
     Object.values(index.genes).map((g) => h('option', { value: g.gene, selected: g.gene === gene.gene }, `${g.gene} — ${g.disease}`)));
 
   const kInput = h('input', { type: 'range', min: '1', max: String(kmax), value: String(k), 'aria-label': 'Panel size',

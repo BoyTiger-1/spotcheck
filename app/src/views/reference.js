@@ -18,10 +18,12 @@ export default async function reference({ root, index }) {
   }).sort((a, b) => b.ratio - a.ratio);
 
   root.append(h('div.page', {},
-    h('div.toolhead', {},
+    h('div.toolhead.split', {},
       h('h1', {}, 'Why the gap exists'),
-      h('p.lead', {}, 'A panel can only contain variants somebody has seen and classified. ',
-        'Both halves of that sentence depend on who has been sequenced.')),
+      h('div.headfig', {}, h('b', {}, pct(an[biggest] / totalAn)),
+        h('span', {}, `of the reference data behind every panel is ${popLabel(biggest)} genomes`))),
+    h('p.lead.headlead', {}, 'A panel can only hold variants somebody has already seen and classified. ',
+      'Both halves of that sentence depend on who has been sequenced, and the imbalance below is the reason a 2001 panel still shapes who gets diagnosed in 2026.'),
 
     h('div.block', {},
       h('h2', {}, 'Who is in the reference data'),

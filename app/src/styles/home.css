@@ -1,0 +1,85 @@
+.hero {
+  position: relative;
+  min-height: calc(100svh - 56px);
+  display: grid;
+  grid-template-rows: auto minmax(260px, 1fr) auto;
+  padding: clamp(1.25rem, 0.8rem + 1.4vw, 2.25rem) var(--margin) 1rem;
+  gap: 0.75rem;
+  overflow: hidden;
+}
+.hero-canvas {
+  grid-row: 2;
+  min-height: 240px;
+  width: calc(100% + var(--margin) * 2);
+  margin-left: calc(var(--margin) * -1);
+  height: 100%;
+  display: block;
+  touch-action: pan-y;
+}
+.hero-text { grid-row: 1; max-width: min(100%, 23ch); }
+.hero-eyebrow { margin: 0 0 0.9rem; }
+.hero-text .display { max-width: 14ch; font-size: clamp(2.7rem, 1.1rem + 4.4vw, 5.4rem); }
+.hero .display .lit { color: var(--found); }
+.hero .display .bad { color: var(--missed); }
+.hero-lead { margin: 1.1rem 0 0; max-width: 46ch; }
+@media (min-width: 1100px) {
+  .hero-text { max-width: none; display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 2.5rem; align-items: end; }
+  .hero-text .hero-eyebrow { grid-column: 1 / -1; }
+  .hero-lead { margin: 0 0 0.4rem; }
+}
+.hero-panel {
+  grid-row: 3;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.7rem 2rem;
+  border-top: 1px solid var(--hair);
+  padding-top: 0.9rem;
+}
+@media (min-width: 900px) {
+  .hero-panel { grid-template-columns: auto minmax(150px, 200px) minmax(0, 1fr); align-items: center; }
+  .hero-hover { grid-column: 1 / -1; }
+}
+.hero-btns { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.hero-slider { display: grid; gap: 0.2rem; }
+.hero-readout { display: grid; gap: 0.35rem; }
+.hero-figs { display: flex; gap: 2rem; flex-wrap: wrap; justify-content: flex-end; }
+.hero-fig { display: flex; align-items: baseline; gap: 0.55rem; }
+.hero-fig b { font-size: clamp(1.7rem, 1.1rem + 1.6vw, 2.5rem); font-weight: 450; letter-spacing: -0.04em; color: var(--found); font-variant-numeric: tabular-nums; }
+.hero-fig.bad b { color: var(--missed); }
+.hero-fig span { font-size: 0.95rem; color: var(--ink-60); max-width: 22ch; line-height: 1.25; }
+.hero-hover { margin: 0; min-height: 1.4em; }
+.hero-hover.lit { color: var(--found); }
+
+/* ---- scenes ---- */
+.scene { padding: clamp(3rem, 2rem + 4vw, 6rem) var(--margin) 0; }
+.scene-tight { padding-top: clamp(2rem, 1rem + 3vw, 3.5rem); }
+.scene-head { display: grid; gap: 1rem; margin-bottom: 2rem; }
+@media (min-width: 1000px) {
+  .scene-head { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 3rem; align-items: end; }
+  .scene-head .lead { margin-bottom: 0.3rem; }
+}
+.scene-bars { display: grid; gap: 2.5rem; }
+@media (min-width: 900px) { .scene-bars { grid-template-columns: 1fr 1fr; gap: 3rem; } }
+.barhead { margin: 0 0 0.75rem; color: var(--ink); }
+.scene-note { margin-top: 1.5rem; max-width: 54ch; }
+
+.stats4 { display: grid; gap: 2rem; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+.stat-v { font-size: clamp(2.6rem, 1.6rem + 3vw, 4.2rem); line-height: 1; letter-spacing: -0.045em; font-variant-numeric: tabular-nums; }
+.stat-v[data-tone='bad'] { color: var(--missed); }
+.stat-l { margin-top: 0.6rem; color: var(--ink-60); font-size: 1rem; max-width: 30ch; line-height: 1.3; }
+.stat-s { margin-top: 0.35rem; }
+
+.genegrid { display: grid; gap: 1px; background: var(--hair-soft); grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); margin: 2rem 0 1.5rem; }
+.genecard { background: var(--ground); padding: 1.1rem 1.2rem 1.2rem; text-decoration: none; display: grid; gap: 0.2rem; transition: background 200ms var(--move); }
+.genecard:hover { background: #11161c; }
+.genecard-fig { font-size: 2rem; letter-spacing: -0.04em; margin: 0.4rem 0 0.3rem; color: var(--ink-35); font-variant-numeric: tabular-nums; }
+.genecard-fig i { font-style: normal; margin: 0 0.4rem; color: var(--ink-35); }
+.genecard-fig b { font-weight: 450; color: var(--found); }
+.genecard p { margin: 0; }
+
+.dolist { display: grid; gap: 1px; background: var(--hair-soft); margin-top: 2rem; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
+.doitem { background: var(--ground); padding: 1.4rem 1.4rem 1.6rem; text-decoration: none; display: grid; align-content: start; gap: 0.5rem; transition: background 200ms var(--move); }
+.doitem:hover { background: #11161c; }
+.doitem p { color: var(--ink-60); margin: 0; font-size: 1rem; }
+.doitem .meta { color: var(--found); }
+.scene-do { padding-bottom: 2rem; }

@@ -149,3 +149,6 @@ select { max-width: 100%; width: 100%; }
 .hero-slider { min-width: 0; max-width: 100%; flex: 1 1 200px; }
 .hero-btns { max-width: 100%; }
 .hero-btns > .hero-slider { min-width: 0; }
+
+.cols2 > *, .cols3 > *, .workspace > * { min-width: 0; }
+textarea { max-width: 100%; box-sizing: border-box; }

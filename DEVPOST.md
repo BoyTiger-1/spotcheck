@@ -171,15 +171,6 @@ changes the question from "which variants" to "when do you stop testing".
 
 javascript, vite, html5, css3, canvas, svg, gnomad-graphql-api, clinvar, playwright, node.js, hanken-grotesk, martian-mono, github-pages
 
-## AI tools used
-
-Claude (Anthropic) was used throughout this project, through Claude Code: for the
-literature and prior-art search, for writing the data pipeline, the model, the interface
-and the tests, and for drafting this write-up. The idea, the scope, the choice of
-validation target and every claim in this document were reviewed and checked against the
-cited sources. All numbers quoted here are computed by the code in this repository from
-the cited public datasets, or quoted directly from the cited papers.
-
 ## References
 
 1. McGarry ME, Ren CL, Wu R, Farrell PM, McColley SA. Detection of disease-causing CFTR

@@ -1,13 +1,10 @@
 // Browser tests: the three things a first-time visitor actually does, plus the
 // flows that persist or share state. Run against the dev or preview server.
-import { chromium } from 'playwright';
+import { launch } from './chrome.mjs';
 import assert from 'node:assert/strict';
 
 const BASE = process.env.BASE || 'http://localhost:5111';
-const EXEC = process.env.CHROME ||
-  '/Users/ronit/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell';
-
-const browser = await chromium.launch({ executablePath: EXEC });
+const browser = await launch();
 const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
 const page = await ctx.newPage();
 const problems = [];

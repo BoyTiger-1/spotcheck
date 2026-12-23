@@ -1,5 +1,5 @@
 // Screenshot every page at three widths. Uses the local dev/preview server.
-import { chromium } from 'playwright';
+import { launch } from './chrome.mjs';
 import { mkdirSync } from 'node:fs';
 const BASE = process.env.BASE || 'http://localhost:5111';
 const OUT = new URL('../../docs/screens/', import.meta.url).pathname;
@@ -8,8 +8,7 @@ const PAGES = process.env.ONLY ? process.env.ONLY.split(',').map((p) => p.split(
   [['home', '#/'], ['lab', '#/lab'], ['design', '#/design'], ['births', '#/births'],
    ['reference', '#/reference'], ['check', '#/check'], ['saved', '#/saved'], ['method', '#/method']];
 mkdirSync(OUT, { recursive: true });
-const browser = await chromium.launch({ executablePath: process.env.CHROME ||
-  '/Users/ronit/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell' });
+const browser = await launch();
 const errors = [];
 for (const [w, hgt] of SIZES) {
   const ctx = await browser.newContext({ viewport: { width: w, height: hgt }, deviceScaleFactor: 1 });

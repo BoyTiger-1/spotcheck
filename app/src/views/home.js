@@ -36,6 +36,7 @@ export default async function home({ root, index, panels }) {
     }
   });
   const defaultHover = 'Each spot is one disease-causing allele, placed in proportion to how often it really occurs in that group. Point at one.';
+  const narrowNote = () => (field.hidden > 0 ? ` ${field.hidden} more ancestry groups are in the panel lab.` : '');
   const hoverLine = h('p.meta.hero-hover', {}, defaultHover);
 
   field.setData(gene, MAIN_POPS, OPT);
@@ -70,8 +71,7 @@ export default async function home({ root, index, panels }) {
       h('p.meta.hero-eyebrow', {}, 'CFTR \u00b7 458 pathogenic variants \u00b7 gnomAD v4.1.0'),
       h('h1.display', {}, 'Every panel has a blind spot.'),
       h('p.lead.hero-lead', {}, 'Newborn and carrier screening test a fixed list of variants, drawn up where the data was. ',
-        'Below, every spot is one real disease-causing allele, placed in proportion to how often it occurs in that ancestry group. ',
-        'Lit spots are the ones the panel would find.')),
+        'Every spot below is one real disease-causing allele. Lit ones are what this panel finds.')),
     h('div.hero-panel', {},
       h('div.hero-btns', {}, btns),
       h('label.hero-slider', {}, h('span.meta', {}, 'size a fair panel'), sizeInput),

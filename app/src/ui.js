@@ -84,7 +84,10 @@ export function detectionChart(d, pops, { mode = 'allele', compare = null, compa
 
 /** Line chart with crosshair, used for the panel-size frontier. */
 export function lineChart({ series, xLabel, yLabel, width = 900, height = 340, xMax, yMax = 1, onHover, markers = [] }) {
-  const m = { l: 48, r: 168, t: 18, b: 34 };
+  // On a phone there is no room for labels beside the lines: go taller and use a legend.
+  const compact = (window.innerWidth || 1440) < 820;
+  if (compact) { width = 480; height = 440; }
+  const m = compact ? { l: 42, r: 16, t: 18, b: 32 } : { l: 48, r: 168, t: 18, b: 34 };
   const W = width, H = height;
   const x = (k) => m.l + ((k - 1) / Math.max(1, xMax - 1)) * (W - m.l - m.r);
   const y = (v) => H - m.b - (v / yMax) * (H - m.t - m.b);
@@ -111,7 +114,7 @@ export function lineChart({ series, xLabel, yLabel, width = 900, height = 340, x
     svg.append(s('path', { d: dStr, fill: 'none', stroke: se.color, 'stroke-width': 2, 'stroke-dasharray': se.dash || null }));
     const last = se.points[se.points.length - 1];
     const ly = ends.find((e) => e.i === i).y;
-    if (last) {
+    if (last && !compact) {
       svg.append(s('line', { x1: x(last.k), y1: y(last.v), x2: W - m.r + 8, y2: ly - 4, stroke: se.color, 'stroke-width': 1, opacity: 0.5 }));
       svg.append(s('text', { x: W - m.r + 12, y: ly, class: 'axis strong', fill: se.color }, se.name));
     }
@@ -127,7 +130,10 @@ export function lineChart({ series, xLabel, yLabel, width = 900, height = 340, x
     onHover?.(k);
   });
   svg.addEventListener('pointerleave', () => { cross.setAttribute('visibility', 'hidden'); onHover?.(null); });
-  return svg;
+  if (!compact) return svg;
+  return h('div', {}, svg,
+    h('p.meta.strip-legend', {}, series.map((se) =>
+      h('span', {}, h('i.dot', { style: { background: se.color } }), se.name))));
 }
 
 /** Toggleable table so every chart has a numbers view. */

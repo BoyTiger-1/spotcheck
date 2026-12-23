@@ -50,8 +50,26 @@ export class SpotField {
     this.gene = gene;
     this.pops = pops;
     this.opt = opt;
-    this.columns = pops.map((p) => ({ pop: p, alleles: alleleColumn(gene, p, this.opts.perPop, opt) }));
+    this.build();
     this.resize();
+  }
+
+  /** On a phone, eight columns of spots are unreadable: show the first few. */
+  visiblePops() {
+    const narrow = (this.canvas.getBoundingClientRect().width || 0) < 760;
+    if (!narrow) return this.pops;
+    const priority = ['nfe', 'afr', 'amr', 'eas', 'sas', 'asj', 'fin', 'mid', 'ami', 'remaining'];
+    const ordered = priority.filter((p) => this.pops.includes(p));
+    return (ordered.length ? ordered : this.pops).slice(0, this.opts.narrowPops || 4);
+  }
+
+  build() {
+    if (!this.gene) return;
+    const pops = this.visiblePops();
+    const per = pops.length < this.pops.length ? Math.round(this.opts.perPop * 0.6) : this.opts.perPop;
+    this.hidden = this.pops.length - pops.length;
+    this.columns = pops.map((p) => ({ pop: p, alleles: alleleColumn(this.gene, p, per, this.opt) }));
+    this.perPopNow = per;
   }
 
   setPanel(panel, animate = true) {
@@ -79,6 +97,8 @@ export class SpotField {
 
   resize() {
     const r = this.canvas.getBoundingClientRect();
+    const narrowNow = r.width < 760;
+    if (this._narrow !== narrowNow) { this._narrow = narrowNow; this.build(); }
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     this.w = r.width; this.h = r.height;
     this.canvas.width = Math.round(r.width * dpr);
@@ -91,11 +111,12 @@ export class SpotField {
   layout() {
     const n = this.columns.length;
     if (!n || !this.w) return;
-    const { cols, gapRatio, labels, crop } = this.opts;
+    const { gapRatio, labels, crop } = this.opts;
+    const cols = this.columns.length < this.pops.length ? Math.max(4, Math.round(this.opts.cols * 0.7)) : this.opts.cols;
     const blockW = (this.w + crop * 2) / n;
     const pad = blockW * 0.06;
     const inner = blockW - pad * 2;
-    const rows = Math.ceil(this.opts.perPop / cols);
+    const rows = Math.ceil((this.perPopNow || this.opts.perPop) / cols);
     const top = labels ? 34 : 8;
     // fit to the shorter of the two axes so no half-row is ever clipped
     const rW = inner / (cols + (cols - 1) * gapRatio) / 2;
@@ -141,7 +162,7 @@ export class SpotField {
     const ease = 1 - Math.pow(1 - t, 3);
     for (const c of this.columns) {
       if (this.opts.labels) {
-        ctx.font = `400 10.5px ui-monospace, monospace`;
+        ctx.font = '400 10.5px ui-sans-serif, system-ui, sans-serif';
         ctx.fillStyle = 'rgba(233,238,242,0.5)';
         ctx.fillText(label(c.pop).toUpperCase(), c.x, 16);
         ctx.strokeStyle = 'rgba(233,238,242,0.09)';

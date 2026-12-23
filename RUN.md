@@ -20,6 +20,9 @@ npm run build      # writes app/dist, relative paths, ready for GitHub Pages
 npm run preview    # serves dist on http://localhost:5111/
 ```
 
+If port 5111 is taken, pass another: `npm run preview -- --port 5188`, and point the
+tests at it with `BASE=http://localhost:5188`.
+
 `vite.config.js` sets `base: './'`, so `dist/` works from any sub-path. For GitHub
 Pages, publish the contents of `app/dist`.
 
@@ -29,6 +32,7 @@ Pages, publish the contents of `app/dist`.
 cd app
 npm test           # 15 unit tests of the model (node --test, no browser)
 npm run e2e        # 11 browser tests; needs the dev or preview server running
+                   # (both the dev server and the built bundle pass all 11)
 npm run shots      # rewrites docs/screens at 1440x900, 1920x1080 and 390x844
 ```
 

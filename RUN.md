@@ -1,0 +1,60 @@
+# Running Spotcheck
+
+Static site. Node 20 or newer; no database, no API keys, no network access at runtime.
+
+## Develop
+
+```sh
+cd app
+npm install
+npm run dev
+```
+
+Open **http://localhost:5111/** — the dev server is fixed to that port.
+
+## Build and preview the production bundle
+
+```sh
+cd app
+npm run build      # writes app/dist, relative paths, ready for GitHub Pages
+npm run preview    # serves dist on http://localhost:5111/
+```
+
+`vite.config.js` sets `base: './'`, so `dist/` works from any sub-path. For GitHub
+Pages, publish the contents of `app/dist`.
+
+## Tests
+
+```sh
+cd app
+npm test           # 15 unit tests of the model (node --test, no browser)
+npm run e2e        # 11 browser tests; needs the dev or preview server running
+npm run shots      # rewrites docs/screens at 1440x900, 1920x1080 and 390x844
+```
+
+`npm run e2e` and `npm run shots` drive headless Chromium from the local Playwright
+cache. Override the binary with `CHROME=/path/to/chrome-headless-shell` and the target
+with `BASE=http://localhost:5111`.
+
+## Rebuilding the data (optional)
+
+The app ships with the derived data it needs, so this is only for refreshing it.
+
+```sh
+cd research
+python3 -I fetch.py CFTR HBB PAH GJB2 ACADM GALT ATP7B BTD   # public gnomAD GraphQL API
+python3 -I build2.py                                          # writes app/public/data/*.json
+python3 -I validate.py                                        # prints the registry comparison
+```
+
+`fetch.py` is the only step that touches the network. `build2.py` holds the curated list
+of tract-length and varying-consequence variants, with the reason for each.
+
+## Demo path for a video or a judge
+
+1. `#/` — press **The same 23, chosen for everyone**, then drag the size slider.
+2. `#/lab` — **ACMG-23 (2004)**, switch to *Affected newborn, ≥1 variant*, click a row
+   in the variant table to add a variant.
+3. `#/design` — drag the panel size slider; read the cost-of-equity tiles.
+4. `#/births` — press **Diverse urban**, then **Mostly European**.
+5. `#/method` — the predicted-against-observed chart.

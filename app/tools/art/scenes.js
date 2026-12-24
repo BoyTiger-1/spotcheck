@@ -97,7 +97,7 @@ export const scenes = {
   storkone: () => ({ w: 340, h: 340, layers: stork(T(148, 334), { one: true }) }),
   flying: () => ({ w: 560, h: 380, layers: flying(T(246, 236)) }),
   bundle: () => ({ w: 120, h: 150, layers: bundle(T(58, 28)) }),
-  chimney: () => ({ w: 250, h: 330, vb: '96 316 250 330', layers: [
+  chimney: () => ({ w: 250, h: 620, vb: '100 30 250 620', layers: [
     { a: 90, p: 3.4, warp: 0, outline: 2, shapes: [{ d: rect(120, 372, 170, 280), tone: Hz(0.1, 0.2, 0.72), color: ROSE }] },
     { outline: 0, shapes: Array.from({ length: 11 }, (_, r) => ({ d: `M120,${396 + r * 24}h170` + Array.from({ length: 4 }, (_, c) => `M${132 + c * 44 + (r % 2) * 20},${396 + r * 24}v24`).join(''), line: 1.3, tone: 1 })) },
     { a: 0, p: 3.2, warp: 0, outline: 2, shapes: [{ d: rect(102, 350, 206, 26), tone: Hz(0.1, 0.6), color: ROSE }] },

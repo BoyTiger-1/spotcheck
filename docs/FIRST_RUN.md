@@ -1,0 +1,45 @@
+# First run: watching the first sixty seconds
+
+Method: the build was driven in a headless browser at 1440×900, 1200×750 and 390×844
+with `localStorage` cleared, doing the three tasks a newcomer would do — "show me the
+problem", "test my own panel", "give me something to send". Every hesitation below was
+found that way, by the person building it. **No external user testing was done.**
+
+## 1440×900
+
+| # | Hesitation | Fix |
+|---|---|---|
+| 1 | The front page opened on the single-variant panel, so the first number was an outlier rather than the real policy panel. | The front page now opens on the most meaningful published list (ACMG-23 for CFTR) and names it under the controls. |
+| 2 | The picture was a small block of dots in a large empty frame; it did not read as "the data". | The spot field now sizes its rings from the column width and fills the frame with as many rows as fit, with a hairline between ancestry blocks. |
+| 3 | The panel desk opened completely empty — the first thing a newcomer saw was "No variants yet". | It now loads the published panel on arrival, so the page is working before the first click. |
+| 4 | "Your own panel" also opened empty, with no idea of what a list should look like. | It now starts with a labelled worked example (the published list, in legacy names) to type over. |
+| 5 | Inner pages wasted the top third on a running masthead, pushing the work below the fold. | Non-front pages use a compact running head; the big masthead is the front page only. |
+| 6 | Hovering the frontier chart rebuilt it, so the line flickered under the pointer. | Hovering now only moves the read-out; the chart redraws when the budget or the floor changes. |
+| 7 | "0.0 babies a year" was a true but useless headline figure for a small programme. | The briefing counts over ten years, which is the scale at which these differences are legible. |
+| 8 | Nothing told a returning visitor where they had stopped. | The front page carries a "where you left off" strip with the programme, the panel and a "pick it up" link. |
+
+## 1200×750
+
+| # | Hesitation | Fix |
+|---|---|---|
+| 9 | The three-column front page squeezed the picture to the width of a sidebar. | The lead became two columns — the story and figures on the left, the picture running full height on the right. |
+| 10 | Section rails and tool columns could be pushed wider than the window by a long table. | Every grid column is `minmax(0, …)`, with the tables in their own horizontal scrollers. |
+
+## 390×844
+
+| # | Hesitation | Fix |
+|---|---|---|
+| 11 | The whole page scrolled sideways by about 1,000 px: the section index laid itself out as one long row. | The index became a self-scrolling strip that cannot widen the page; checked on every route by a browser test. |
+| 12 | Eight ancestry columns of rings were unreadable at 390 px. | The field shows the four largest groups on a narrow screen and says so; the full table of numbers is below it. |
+| 13 | Ancestry labels ran into each other at the top of the field. | Labels are trimmed to the width of their block before they are drawn. |
+
+## Still true after the fixes
+
+- On a phone the front-page picture sits below the headline, the two figures and the
+  buttons; it needs one swipe. That is a deliberate trade: the sentence that explains
+  the picture should come first on a small screen.
+- The first visit computes two 80-variant frontiers for the composing room (about 70 ms
+  on a laptop); on an old phone that is noticeable as a short pause when the page opens.
+- "Ancestry group" still needs a sentence of explanation for a newcomer. It is given on
+  the births column, the reference desk and the method page, but not on the front page,
+  where there is no room for it without burying the finding.

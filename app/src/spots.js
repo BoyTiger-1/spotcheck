@@ -140,7 +140,7 @@ export class SpotField {
   }
 
   pointer(e) {
-    if (!this.geom) return;
+    if (!this.geom || !this.columns.every((c) => c.points)) return;
     const r = this.canvas.getBoundingClientRect();
     const x = e.clientX - r.left, y = e.clientY - r.top;
     let best = null, bd = this.geom.r * 2.2;
@@ -162,6 +162,7 @@ export class SpotField {
     ctx.clearRect(0, 0, this.w, this.h);
     const ease = 1 - Math.pow(1 - t, 3);
     for (const c of this.columns) {
+      if (!c.points) continue; // a rebuild is in flight; the next frame draws it
       if (this.opts.labels) {
         const w = this.geom.blockW - this.geom.pad * 2;
         ctx.font = '600 9.5px "Martian Mono Variable", ui-monospace, monospace';

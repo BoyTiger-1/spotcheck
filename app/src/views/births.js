@@ -29,10 +29,15 @@ export default async function birthsView({ root, panels, index }) {
 
     out.replaceChildren(
       h('div.stats', {},
-        stat(num(bNow.per100k, 1), `affected births per 100,000 in this mix`),
+        stat(num(bNow.per100k, 1), 'affected births per 100,000 in this mix'),
         stat(num(bNow.per100k * scale, 1), `babies a year with ${gene.disease.toLowerCase()} in ${num(perYear)} births`),
-        stat(num(bNow.missed100k * scale, 1), 'of them this panel finds nothing for', 'bad'),
-        stat(num(bFair.missed100k * scale, 1), `missed by ${panel.length || 23} variants chosen for the floor`, 'good')),
+        stat(num(bNow.missed100k * scale * 10, 1), 'missed entirely over ten years by this panel', 'bad'),
+        stat(num(bFair.missed100k * scale * 10, 1), `missed by ${panel.length || 23} variants chosen for the floor`,
+          bFair.missed100k <= bNow.missed100k ? 'good' : 'bad')),
+      h('p.meta', { style: { marginTop: '10px' } },
+        bFair.missed100k <= bNow.missed100k
+          ? 'In this mix the floor-first panel misses fewer babies in total as well as fewer in the worst-served group.'
+          : 'In this mix the floor-first panel misses more babies in total, because it trades detection in the largest group for detection in the smallest. The gap between groups narrows; the total rises. That trade is a policy choice, and the table below shows where it falls.'),
 
       h('figure', { style: { marginTop: '24px' } }, babyField(rows, scale, bNow),
         h('figcaption', {}, h('b', {}, 'Figure 3. '), `Every ring is one baby expected each year in ${num(perYear)} births. Filled rings are the ones this panel would find at least one variant in; empty rings are screens that come back with nothing.`)),

@@ -20,6 +20,12 @@ export default async function edition({ root, panels, index }) {
   const nb = nextBest(gene, panel, opt, 5);
   const who = state.programme.name || 'This programme';
   const missNow = bNow.missed100k * scale, missFair = bFair.missed100k * scale;
+  // Raising the floor is not free: it can trade missed babies in a large group for
+  // missed babies in a small one. Both numbers are shown rather than the flattering one.
+  const missIn = (b, pop) => (b.rows.find((r) => r.pop === pop)?.missed ?? 0) * scale;
+  const worstNow = missIn(bNow, worstPop), worstFair = missIn(bFair, worstPop);
+  const diff = missNow - missFair;
+  const signed = (x, dp = 1) => `${x >= 0 ? '' : '−'}${num(Math.abs(x), dp)}`;
 
   const letter = `${DATELINE}
 
@@ -29,7 +35,7 @@ Our second-tier panel for ${gene.disease.toLowerCase()} carries ${size} variants
 
 Across the birth mix we screen (${num(perYear)} births a year), that works out at about ${num(bNow.per100k * scale, 1)} affected babies a year — roughly ${num(bNow.per100k * scale * 10, 0)} over ten years — of whom about ${num(missNow * 10, 1)} would have a screen in which no variant is seen at all.
 
-A panel of the same size, chosen from the same public data to lift whichever ancestry group is worst served, reaches ${pct(Math.min(...pops.map((p) => dFair[p] ?? 0)), 1)} in that group and would leave about ${num(missFair * 10, 1)} of those ten years' babies undetected — a difference of ${num(Math.max(0, missNow - missFair) * 10, 1)} children.
+A panel of the same size, chosen from the same public data to lift whichever ancestry group is worst served, reaches ${pct(Math.min(...pops.map((p) => dFair[p] ?? 0)), 1)} in that group. Over the same ten years it would leave about ${num(missFair * 10, 1)} babies undetected in total, and about ${num(worstFair * 10, 1)} rather than ${num(worstNow * 10, 1)} in ${popLabel(worstPop).toLowerCase()}-ancestry babies.${diff >= 0 ? '' : ' Note that this trades detection in the largest group for detection in the worst-served one: the total can rise while the gap narrows, and which to minimise is a policy decision.'}
 
 The five variants that would most improve the worst-served group now are ${nb.rows.slice(0, 5).map((r) => r.v.c).join(', ')}.
 
@@ -62,7 +68,10 @@ Prepared with Spotcheck (gnomAD v4.1.0, ClinVar 2026-10-11).`;
         stat(pct(d[worstPop] ?? 0, 1), `of disease alleles found in ${popLabel(worstPop).toLowerCase()} genomes — the worst-served group`, 'bad'),
         stat(pct(Math.min(...pops.map((p) => dFair[p] ?? 0)), 1), `what ${size} variants chosen for the floor would reach there`, 'good'),
         stat(num(missNow * 10, missNow * 10 < 10 ? 1 : 0), 'babies over ten years whose screen finds nothing', 'bad'),
-        stat(num(Math.max(0, missNow - missFair) * 10, (missNow - missFair) * 10 < 10 ? 1 : 0), 'of those a same-size fairer panel would find')),
+        stat(signed(diff * 10, Math.abs(diff) * 10 < 10 ? 1 : 0), diff >= 0
+          ? 'fewer of them if the same budget is chosen for the floor'
+          : 'more of them if the same budget is chosen for the floor — see the trade-off below',
+          diff >= 0 ? 'good' : 'bad')),
       h('div.cols2', { style: { marginTop: '26px' } },
         h('div', {},
           h('h3.hed.hed-s', {}, 'Detection by ancestry group'),
@@ -72,7 +81,18 @@ Prepared with Spotcheck (gnomAD v4.1.0, ClinVar 2026-10-11).`;
           h('ol.prose', { style: { paddingLeft: '1.2em' } }, nb.rows.slice(0, 5).map((r) => h('li', {},
             h('b', {}, r.v.c), r.v.p ? ` (${r.v.p})` : '', ` — +${(100 * r.gainWorst).toFixed(1)} points for ${popLabel(nb.worst).toLowerCase()} genomes`))),
           h('p.meta', { style: { marginTop: '10px' } }, 'Ranked by what each adds to the group currently worst served.'))),
-      h('div.boxout.warn', { style: { marginTop: '24px' } },
+      h('div.boxout', { style: { marginTop: '24px' } },
+        h('h3', {}, 'The trade-off, stated plainly'),
+        h('p.prose', { style: { marginBottom: 0 } },
+          `Over ten years this panel leaves about ${num(missNow * 10, 1)} babies with a screen that finds nothing, `,
+          `of whom about ${num(worstNow * 10, 1)} are ${popLabel(worstPop).toLowerCase()}-ancestry babies. `,
+          `The same ${size} variants chosen to lift the floor leave about ${num(missFair * 10, 1)} undetected in total, `,
+          `and about ${num(worstFair * 10, 1)} in that group. `,
+          diff >= 0
+            ? 'Here the fairer panel is better on both counts.'
+            : 'Here it is not free: it finds more of the worst-served group and fewer of the largest one, so the total can rise while the gap between groups falls. Which of those a programme should minimise is a policy choice, not an arithmetic one.')),
+
+      h('div.boxout.warn', { style: { marginTop: '18px' } },
         h('h3', {}, 'What this page is not'),
         h('p.meta', {}, 'A desk calculation from population allele frequencies. It uses no patient data, says nothing about any individual, and is not medical advice or a clinical recommendation. ',
           'gnomAD is a population reference rather than a disease cohort; unclassified variants are invisible to it; and real screening involves far more than a variant list. ',

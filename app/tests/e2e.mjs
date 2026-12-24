@@ -56,7 +56,7 @@ test('three questions set the edition and produce a briefing', async () => {
   await page.click('.step:not([hidden]) >> text=Next: the budget');
   await page.waitForSelector('.boxout .stat-v');
   await page.fill('.step:not([hidden]) input[type=text]', 'Test programme');
-  await page.click('.step:not([hidden]) >> text=Set the edition');
+  await page.click('.step:not([hidden]) >> text=Set up my edition');
   await page.waitForTimeout(600);
   assert.match(page.url(), /#\/edition/);
   const head = await page.textContent('.sheetpage .standfirst');

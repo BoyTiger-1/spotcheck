@@ -6,8 +6,8 @@
 
 Almost every baby born in the United States gets a heel-prick blood test in their first
 days, and for cystic fibrosis the second stage of that test is usually a fixed list of
-DNA variants. I assumed a list like that was a list of "the variants that cause the
-disease". Reading McGarry et al. (2023) broke that assumption. They genotyped 46,729
+DNA variants. It is easy to assume such a list holds "the variants that cause the
+disease". McGarry et al. (2023) show that it does not. They genotyped 46,729
 people with cystic fibrosis in the CF Foundation Patient Registry and compared the
 panels that state programmes actually use. Detection of at least one variant was 95.3%
 in White non-Hispanic patients and 56.2% in Asian patients. Overall, 3.8% of people with
@@ -107,7 +107,7 @@ panel's share of that pool is its detection rate; two independent alleles give t
 newborn probabilities; Hardy–Weinberg within a group gives carrier frequency and birth
 rates.
 
-The panel optimiser is the part I am least likely to forget. Choosing *k* variants to
+The panel optimiser is the core of the tool. Choosing *k* variants to
 maximise the worst-served group is a combinatorial problem, so it runs a greedy maximin
 search — at each step take the variant that leaves the minimum highest, breaking ties
 by the sum of log detection rates and then by total detection — followed by two rounds
@@ -152,15 +152,15 @@ interface as a switch rather than hiding it. After that the model gives 1 in 25.
 
 **Ancestry is not race, and the tool had to say so without hand-waving.** gnomAD groups
 are inferred from genomes; the registry study reports US census race and ethnicity
-categories. Lining them up at all is a modelling choice, and I had to state the mapping,
-show it on the method page and let the disagreement speak: the registry's "Asian,
+categories. Lining them up at all is a modelling choice, so the tool states the mapping,
+shows it on the method page and lets the disagreement speak: the registry's "Asian,
 non-Hispanic" group is predicted well by South Asian ancestry and badly by East Asian
 ancestry, because one label covers allele pools that barely overlap.
 
 **Making the maximin optimiser behave.** Pure greedy maximin stalls early, because at
 small panel sizes several groups sit at zero and every candidate ties. Adding
 proportional fairness as the tie-break, and then exchange moves, fixed it. A unit test
-on a five-variant toy gene checks the optimiser picks the variant I can verify by hand.
+on a five-variant toy gene checks the optimiser picks the variant that can be verified by hand.
 
 **Density on a phone.** A page built around a wide field of rings and several tables
 wanted to overflow at 390 px in half a dozen different ways — the worst was the section
@@ -169,8 +169,8 @@ about a thousand pixels. The browser test that measures document overflow on eve
 found all of them, and the fix was making every grid column `minmax(0, …)` and giving
 the index its own clipped scroller.
 
-**Finding out that equity can cost total yield.** Partway through I checked the births
-arithmetic for a diverse mix and the floor-first panel missed *slightly more* babies in
+**Finding out that equity can cost total yield.** In the births
+arithmetic for a diverse mix, the floor-first panel missed *slightly more* babies in
 total than the published one. It is real: lifting the smallest group costs a little
 detection in the largest, and the largest contributes most of the affected births. The
 honest response was to put both numbers on the briefing and name the choice, rather than
@@ -178,18 +178,17 @@ report the flattering one. That is now one of the most useful things the tool sa
 
 ## Accomplishments that we're proud of
 
-The validation. The model never sees patient data, so I used it to predict the sixteen
+The validation. The model never sees patient data, so it could be used to predict the sixteen
 detection figures McGarry et al. published from a patient registry. Mean absolute error
 is 5.4 percentage points, 15 of 16 predictions are within 10 points, and the largest
 single error is 12.1 points. Two independent checks agree too: European CF carrier
 frequency comes out at 1 in 25.6 against a textbook 1 in 25, and sickle trait at 13% in
 African-ancestry genomes against under 1% in European-ancestry genomes.
 
-That a student project can take two public datasets and reproduce the equity gap a
-registry study measured — then go one step further and show what a better panel of the
-same size looks like — is the part I did not expect to work.
+Two public datasets are enough to reproduce the equity gap a registry study measured, and
+then to go one step further and show what a better panel of the same size looks like.
 
-I am also proud that it is a finished product rather than a demo: eleven pages, your
+It is also a finished product rather than a demo: eleven pages, your
 own data, saved work and a dated working record, share links, CSV export, printable
 pages, a letter, kind empty and error states, and a method page that lists what the tool
 cannot tell you. And that the drawings are written in code — a small engraving engine
@@ -203,7 +202,7 @@ people, and that this is a design decision somebody made, not a fact of nature.
 Concretely: how panel composition translates into detection by way of allele frequency;
 why Hardy–Weinberg makes the two-allele case so much harsher than the one-allele case
 (a group at 50% allele detection has a 75% chance of one variant but only 25% of both);
-why ClinVar review status matters more than I expected, since an unclassified variant is
+why ClinVar review status matters so much, since an unclassified variant is
 invisible to a frequency-ranked panel and unclassified variants are not evenly spread;
 and how to write about ancestry carefully — populations are not races, admixture breaks
 the arithmetic, and a carrier frequency says nothing about a person.

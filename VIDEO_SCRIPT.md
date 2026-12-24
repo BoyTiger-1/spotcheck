@@ -75,7 +75,7 @@ diverse city, leave the budget at twenty-three, type a programme name.)*
 *(Babies in the top bar, Babies missed each year.)*
 
 > Set the mix of babies you screen and the percentages become children a year — and
-> here is the part I did not expect. In a diverse mix, the fairer panel finds far more
+> here is the surprising part. In a diverse mix, the fairer panel finds far more
 > of the worst-served group and slightly less of the largest one, so the total missed
 > barely moves while the gap closes.
 
@@ -88,7 +88,7 @@ diverse city, leave the budget at twenty-three, type a programme name.)*
 
 *(Behind the numbers in the top bar, How the maths works; scroll to the dumbbell chart.)*
 
-> The model never sees patient data, so I tested it against a study that did. McGarry
+> The model never sees patient data, so it was tested against a study that did. McGarry
 > and colleagues genotyped forty-six thousand people with cystic fibrosis and published
 > what each panel detected by race and ethnicity. Red is this tool's prediction from
 > allele frequencies alone; dark is what they observed. Mean error, five point four

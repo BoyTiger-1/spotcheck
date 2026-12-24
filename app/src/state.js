@@ -8,14 +8,20 @@ const defaults = () => ({
   panel: [],
   opt: { vvcc: false, minStars: 1, pops: [...MAIN_POPS] },
   mix: { nfe: 50, afr: 14, amr: 19, eas: 6, sas: 6, asj: 2, mid: 2, fin: 1 },
-  saved: []
+  saved: [],
+  // who is using this: filled in by the three questions, shown on the edition
+  programme: { name: '', kind: '', births: 50000, floor: 0.8, setUp: false },
+  journal: [],
+  compare: []
 });
 
 function load() {
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) || '{}');
     const d = defaults();
-    const st = { ...d, ...raw, opt: { ...d.opt, ...(raw.opt || {}) }, mix: { ...d.mix, ...(raw.mix || {}) }, panels: { ...(raw.panels || {}) } };
+    const st = { ...d, ...raw, opt: { ...d.opt, ...(raw.opt || {}) }, mix: { ...d.mix, ...(raw.mix || {}) },
+      panels: { ...(raw.panels || {}) }, programme: { ...d.programme, ...(raw.programme || {}) },
+      journal: Array.isArray(raw.journal) ? raw.journal : [], compare: Array.isArray(raw.compare) ? raw.compare : [] };
     st.panel = st.panels[st.gene] || st.panel || [];
     return st;
   } catch { return defaults(); }
@@ -34,7 +40,9 @@ export function update(patch, { persist = true, quiet = false } = {}) {
 
 export function save() {
   try {
-    localStorage.setItem(KEY, JSON.stringify({ gene: state.gene, panel: state.panel, panels: state.panels, opt: state.opt, mix: state.mix, saved: state.saved }));
+    localStorage.setItem(KEY, JSON.stringify({ gene: state.gene, panel: state.panel, panels: state.panels,
+      opt: state.opt, mix: state.mix, saved: state.saved, programme: state.programme,
+      journal: state.journal.slice(0, 60), compare: state.compare }));
   } catch { /* private mode: the app still works, it just will not remember */ }
 }
 
@@ -67,6 +75,27 @@ export function savePanel(name, gene) {
   update({ saved: [entry, ...state.saved].slice(0, 40) });
   return entry;
 }
+
+/** A short record of what was done, so a returning user can pick the thread up. */
+export function note(what, where = '') {
+  const last = state.journal[0];
+  if (last && last.what === what && Date.now() - new Date(last.when).getTime() < 60000) return;
+  update({ journal: [{ what, where, when: new Date().toISOString() }, ...state.journal].slice(0, 60) }, { quiet: true });
+}
+
+export function setProgramme(patch) { update({ programme: { ...state.programme, ...patch } }); }
+
+export function renameSaved(id, name) {
+  update({ saved: state.saved.map((s) => (s.id === id ? { ...s, name } : s)) });
+}
+
+/** Up to two panels pinned for the side-by-side page. */
+export function pinCompare(entry) {
+  const list = [entry, ...state.compare.filter((c) => c.id !== entry.id)].slice(0, 2);
+  update({ compare: list });
+  return list;
+}
+export function unpinCompare(id) { update({ compare: state.compare.filter((c) => c.id !== id) }); }
 
 export function deleteSaved(id) { update({ saved: state.saved.filter((s) => s.id !== id) }); }
 

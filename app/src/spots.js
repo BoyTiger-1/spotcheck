@@ -56,20 +56,20 @@ export class SpotField {
 
   /** On a phone, eight columns of spots are unreadable: show the first few. */
   visiblePops() {
-    const narrow = (this.canvas.getBoundingClientRect().width || 0) < 760;
+    const narrow = (this.canvas.getBoundingClientRect().width || 0) < 560;
     if (!narrow) return this.pops;
     const priority = ['nfe', 'afr', 'amr', 'eas', 'sas', 'asj', 'fin', 'mid', 'ami', 'remaining'];
     const ordered = priority.filter((p) => this.pops.includes(p));
     return (ordered.length ? ordered : this.pops).slice(0, this.opts.narrowPops || 4);
   }
 
-  build() {
+  build(per) {
     if (!this.gene) return;
     const pops = this.visiblePops();
-    const per = pops.length < this.pops.length ? Math.round(this.opts.perPop * 0.6) : this.opts.perPop;
+    const n = per || (pops.length < this.pops.length ? Math.round(this.opts.perPop * 0.6) : this.opts.perPop);
     this.hidden = this.pops.length - pops.length;
-    this.columns = pops.map((p) => ({ pop: p, alleles: alleleColumn(this.gene, p, per, this.opt) }));
-    this.perPopNow = per;
+    this.columns = pops.map((p) => ({ pop: p, alleles: alleleColumn(this.gene, p, n, this.opt) }));
+    this.perPopNow = n;
   }
 
   setPanel(panel, animate = true) {
@@ -97,7 +97,7 @@ export class SpotField {
 
   resize() {
     const r = this.canvas.getBoundingClientRect();
-    const narrowNow = r.width < 760;
+    const narrowNow = r.width < 560;
     if (this._narrow !== narrowNow) { this._narrow = narrowNow; this.build(); }
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     this.w = r.width; this.h = r.height;
@@ -116,13 +116,14 @@ export class SpotField {
     const blockW = (this.w + crop * 2) / n;
     const pad = blockW * 0.06;
     const inner = blockW - pad * 2;
-    const rows = Math.ceil((this.perPopNow || this.opts.perPop) / cols);
     const top = labels ? 34 : 8;
-    // fit to the shorter of the two axes so no half-row is ever clipped
-    const rW = inner / (cols + (cols - 1) * gapRatio) / 2;
-    const rH = Math.max(1, (this.h - top - 6)) / (rows * 2 * (1 + gapRatio));
-    const r = Math.min(rW, rH);
+    // spot size comes from the column width; the field then fills the frame with
+    // as many rows as fit, so the picture is never a small block in a big box.
+    const r = inner / (cols + (cols - 1) * gapRatio) / 2;
     const step = r * 2 * (1 + gapRatio);
+    const rows = Math.max(3, Math.floor(Math.max(1, this.h - top - 6) / step));
+    const want = rows * cols;
+    if (want !== this.perPopNow) { this.build(want); }
     const gridH = rows * step;
     const offsetY = Math.max(top, top + (this.h - top - gridH) * 0.5);
     this.geom = { blockW, pad, r, step, rows, offsetY, crop };
@@ -162,11 +163,19 @@ export class SpotField {
     const ease = 1 - Math.pow(1 - t, 3);
     for (const c of this.columns) {
       if (this.opts.labels) {
-        ctx.font = '400 10.5px ui-sans-serif, system-ui, sans-serif';
-        ctx.fillStyle = 'rgba(233,238,242,0.5)';
-        ctx.fillText(label(c.pop).toUpperCase(), c.x, 16);
-        ctx.strokeStyle = 'rgba(233,238,242,0.09)';
-        ctx.beginPath(); ctx.moveTo(c.x, 23); ctx.lineTo(c.x + this.geom.blockW - this.geom.pad * 2, 23); ctx.stroke();
+        const w = this.geom.blockW - this.geom.pad * 2;
+        ctx.font = '600 9.5px "Martian Mono Variable", ui-monospace, monospace';
+        ctx.fillStyle = 'rgba(29,32,48,0.62)';
+        let txt = label(c.pop).toUpperCase();
+        while (txt.length > 3 && ctx.measureText(txt).width > w - 6) txt = txt.slice(0, -1);
+        ctx.fillText(txt, c.x, 15);
+        ctx.strokeStyle = 'rgba(29,32,48,0.26)';
+        ctx.beginPath(); ctx.moveTo(c.x, 22.5); ctx.lineTo(c.x + w, 22.5); ctx.stroke();
+      }
+      if (c !== this.columns[0]) {
+        ctx.strokeStyle = 'rgba(29,32,48,0.1)';
+        ctx.beginPath();
+        ctx.moveTo(c.x - this.geom.pad, 6); ctx.lineTo(c.x - this.geom.pad, this.h - 4); ctx.stroke();
       }
       for (const p of c.points) {
         const found = this.panel.has(p.a.c);
@@ -180,33 +189,26 @@ export class SpotField {
 }
 
 function drawSpot(ctx, x, y, r, lit, hover) {
-  // unlit: dried blood. lit: the panel can see this allele.
-  const g = ctx.createRadialGradient(x - r * 0.25, y - r * 0.3, r * 0.1, x, y, r);
+  // Printed on paper: a found allele is struck in red ink, a missed one is a
+  // bare ring the press never filled.
   if (lit > 0.02) {
-    g.addColorStop(0, `rgba(255, 214, 128, ${0.95 * lit})`);
-    g.addColorStop(0.65, `rgba(242, 181, 68, ${0.92 * lit})`);
-    g.addColorStop(1, `rgba(176, 112, 24, ${0.8 * lit})`);
-  } else {
-    g.addColorStop(0, 'rgba(96, 30, 22, 0.95)');
-    g.addColorStop(0.7, 'rgba(66, 20, 16, 0.95)');
-    g.addColorStop(1, 'rgba(40, 14, 12, 0.95)');
+    ctx.beginPath();
+    ctx.arc(x, y, r * (hover ? 1.2 : 1) * (0.55 + 0.45 * lit), 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(192, 57, 43, ${0.5 + 0.45 * lit})`;
+    ctx.fill();
+    // ink bleed into the fibre
+    ctx.strokeStyle = `rgba(163, 47, 34, ${0.3 * lit})`;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(x, y, r * 1.18, 0, Math.PI * 2); ctx.stroke();
   }
-  ctx.beginPath();
-  ctx.arc(x, y, r * (hover ? 1.18 : 1), 0, Math.PI * 2);
-  ctx.fillStyle = g;
-  ctx.fill();
-  if (lit > 0.02) {
-    ctx.strokeStyle = `rgba(242, 181, 68, ${0.25 * lit})`;
-    ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.arc(x, y, r * 1.45, 0, Math.PI * 2); ctx.stroke();
-  } else {
-    ctx.strokeStyle = 'rgba(226, 85, 61, 0.22)';
-    ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.arc(x, y, r * 1.02, 0, Math.PI * 2); ctx.stroke();
+  if (lit < 0.98) {
+    ctx.strokeStyle = `rgba(29, 32, 48, ${0.34 * (1 - lit)})`;
+    ctx.lineWidth = 1.1;
+    ctx.beginPath(); ctx.arc(x, y, r * 0.92, 0, Math.PI * 2); ctx.stroke();
   }
   if (hover) {
-    ctx.strokeStyle = 'rgba(233,238,242,0.9)';
+    ctx.strokeStyle = 'rgba(29,32,48,0.9)';
     ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.arc(x, y, r * 1.7, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(x, y, r * 1.75, 0, Math.PI * 2); ctx.stroke();
   }
 }

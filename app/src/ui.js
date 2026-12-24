@@ -94,7 +94,7 @@ export function lineChart({ series, xLabel, yLabel, width = 900, height = 340, x
   const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, class: 'chart', role: 'img', 'aria-label': `${yLabel} against ${xLabel}` });
   for (let i = 0; i <= 5; i++) {
     const v = (yMax * i) / 5;
-    svg.append(s('line', { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: 'rgba(233,238,242,0.08)' }));
+    svg.append(s('line', { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: 'rgba(29,32,48,0.14)' }));
     svg.append(s('text', { x: m.l - 8, y: y(v) + 4, 'text-anchor': 'end', class: 'axis' }, `${Math.round(v * 100)}%`));
   }
   const ticks = xMax <= 25 ? 5 : 6;
@@ -103,7 +103,7 @@ export function lineChart({ series, xLabel, yLabel, width = 900, height = 340, x
     svg.append(s('text', { x: x(k), y: H - 10, 'text-anchor': 'middle', class: 'axis' }, k));
   }
   for (const mk of markers) {
-    svg.append(s('line', { x1: x(mk.k), x2: x(mk.k), y1: m.t, y2: H - m.b, stroke: 'rgba(233,238,242,0.3)', 'stroke-dasharray': '3 4' }));
+    svg.append(s('line', { x1: x(mk.k), x2: x(mk.k), y1: m.t, y2: H - m.b, stroke: 'rgba(29,32,48,0.3)', 'stroke-dasharray': '3 4' }));
     svg.append(s('text', { x: x(mk.k) + 6, y: H - m.b - 8, class: 'axis' }, mk.label));
   }
   // series labels sit outside the plot, pushed apart so they never overlap
@@ -119,7 +119,7 @@ export function lineChart({ series, xLabel, yLabel, width = 900, height = 340, x
       svg.append(s('text', { x: W - m.r + 12, y: ly, class: 'axis strong', fill: se.color }, se.name));
     }
   });
-  const cross = s('line', { y1: m.t, y2: H - m.b, stroke: 'rgba(233,238,242,0.45)', visibility: 'hidden' });
+  const cross = s('line', { y1: m.t, y2: H - m.b, stroke: 'rgba(29,32,48,0.5)', visibility: 'hidden' });
   svg.append(cross);
   svg.addEventListener('pointermove', (e) => {
     const r = svg.getBoundingClientRect();

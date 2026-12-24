@@ -1,230 +1,184 @@
-import { h, pct, popShort, popLabel, detectionChart, tableView, toast, download, num } from '../ui.js';
+import { h, pct, popLabel, popShort, detectionChart, tableView, toast, download, num } from '../ui.js';
+import { head, band, art } from '../paper.js';
 import { loadGene } from '../data.js';
 import { SpotField } from '../spots.js';
-import {
-  detection, pool, poolVariants, outcomes, buildPanel, nextBest, epidemiology, MAIN_POPS, POPS
-} from '../model.js';
-import { state, update, useGene, setPanel, togglePanelVariant, savePanel, shareURL, applyShared } from '../state.js';
+import { state, setPanel, togglePanelVariant, useGene, savePanel, note, update, shareURL, applyShared, pinCompare } from '../state.js';
+import { detection, outcomes, buildPanel, nextBest, poolVariants, pool, MAIN_POPS, encodePanel } from '../model.js';
 
-const consequence = (c) => (c || '').replace(/_variant$/, '').replace(/_/g, ' ');
+const MODES = [['allele', 'Alleles found'], ['newborn', 'Affected newborn, ≥1 variant'], ['both', 'Both variants seen']];
 
-export default async function lab({ root, params, index, panels }) {
-  if (params.get('g') && index.genes[params.get('g')]) useGene(params.get('g'));
+export default async function lab({ root, panels, index, params }) {
+  const gname = params.get('g') || state.gene;
+  if (gname !== state.gene) useGene(gname);
   let gene = await loadGene(state.gene);
-  let shared = applyShared(params, gene);
-  if (!state.panel.length || (!shared && !poolVariants(gene, state.opt).some((v) => state.panel.includes(v.c)))) {
-    const preset = panels.presets[gene.gene]?.[panels.presets[gene.gene].length - 1];
-    setPanel(preset ? preset.variants : buildPanel(gene, 10, 'frequency', state.opt));
-  }
-
+  if (params.get('p')) { if (applyShared(params, gene)) toast('Panel loaded from a shared link'); }
+  const opt = () => ({ ...state.opt, pops: state.opt.pops?.length ? state.opt.pops : MAIN_POPS });
   let mode = 'allele';
-  let sort = { key: 'af', dir: -1 };
-  let filter = '';
-  let showAll = false;
-  let compare = null;
-  let compareName = '';
+  let search = '';
+  let sortBy = 'worst';
 
-  const strip = h('canvas.strip', { 'aria-hidden': 'true' });
-  const field = new SpotField(strip, { perPop: 40, cols: 10, labels: true, onHover: null });
-  const right = h('div.labmain');
-  const rail = h('div.rail');
+  const canvas = h('canvas.spotfield', { style: { height: '300px' } });
+  const chartBox = h('div');
+  const statsBox = h('div.stats');
+  const listBox = h('div.varlist');
+  const nextBox = h('div');
+  const panelBox = h('div');
+  let field = null;
+
+  const preset = (p) => {
+    setPanel(p.variants.filter((c) => gene.variants.some((v) => v.c === c)));
+    note(`Loaded ${p.name} in ${gene.gene}`, '#/lab');
+    paint();
+  };
+
+  function paint() {
+    const panel = state.panel;
+    const d = detection(gene, panel, opt());
+    const pops = opt().pops;
+    const same = buildPanel(gene, Math.max(1, panel.length), 'maximin', opt());
+    const dSame = detection(gene, same, opt());
+    const worstPop = pops.reduce((a, p) => ((d[p] ?? 0) < (d[a] ?? 1) ? p : a), pops[0]);
+    const worst = d[worstPop] ?? 0;
+    const o = outcomes(worst);
+
+    chartBox.replaceChildren(detectionChart(d, pops, { mode, compare: dSame, compareName: 'A fair panel of the same size', height: 26 }),
+      h('p.meta', {}, h('i.detbar-mark', { style: { position: 'relative', display: 'inline-block', width: '2px', height: '11px', background: 'var(--gold)', marginRight: '6px' } }),
+        `Gold mark: what ${panel.length || 0} variants chosen for the worst-served group would reach in that same group.`));
+
+    statsBox.replaceChildren(
+      statEl(String(panel.length), 'variants on this panel'),
+      statEl(pct(worst, 1), `found in ${popLabel(worstPop).toLowerCase()} genomes — the worst-served group`, 'bad'),
+      statEl(pct(o.atLeastOne, 0), 'chance this panel sees ≥1 variant in an affected newborn there'),
+      statEl(pct(Math.min(...pops.map((p) => dSame[p] ?? 0)), 1), 'what the same budget could reach there', 'good'));
+
+    const nb = nextBest(gene, panel, opt(), 6);
+    nextBox.replaceChildren(
+      h('p.meta', {}, `Worst served right now: ${popLabel(nb.worst)}. These six variants would lift that group most.`),
+      ...nb.rows.map(({ v, gainWorst }) => h('button.varrow', { type: 'button', 'data-on': panel.includes(v.c) ? '' : null,
+        onclick: () => { togglePanelVariant(v.c); note(`Added ${v.c} to the ${gene.gene} panel`, '#/lab'); paint(); } },
+        h('span.tick', {}, panel.includes(v.c) ? '✓' : ''),
+        h('span.name', {}, v.c, h('span.sub', {}, v.p || v.cons || '')),
+        h('span.freq', {}, `+${(100 * gainWorst).toFixed(1)} pts`),
+        h('span.freq', {}, v.sig?.startsWith('Path') ? 'P' : 'LP'))));
+
+    const varRows = poolVariants(gene, opt())
+      .map((v) => ({ v, af: pops.reduce((s, p) => s + (v.af[p] ?? 0), 0) / pops.length, worstAf: v.af[worstPop] ?? 0 }))
+      .filter(({ v }) => !search || `${v.c} ${v.p || ''} ${v.v}`.toLowerCase().includes(search.toLowerCase()))
+      .sort((a, b) => (sortBy === 'worst' ? b.worstAf - a.worstAf : sortBy === 'panel' ? (panel.includes(b.v.c) ? 1 : 0) - (panel.includes(a.v.c) ? 1 : 0) || b.af - a.af : b.af - a.af))
+      .slice(0, 160);
+    listBox.replaceChildren(...varRows.map(({ v, af, worstAf }) => h('button.varrow', { type: 'button', 'data-on': panel.includes(v.c) ? '' : null,
+      'aria-pressed': panel.includes(v.c) ? 'true' : 'false',
+      onclick: () => { togglePanelVariant(v.c); paint(); } },
+      h('span.tick', {}, panel.includes(v.c) ? '✓' : ''),
+      h('span.name', {}, v.c, h('span.sub', {}, [v.p, v.sig, v.fl === 'vvcc' ? 'varying consequence' : null].filter(Boolean).join(' · '))),
+      h('span.freq', {}, af ? `${(100 * af).toFixed(3)}%` : '—'),
+      h('span.freq', {}, worstAf ? `${(100 * worstAf).toFixed(3)}%` : '—'))));
+
+    panelBox.replaceChildren(panel.length
+      ? h('div', {}, panel.map((c) => {
+        const v = gene.variants.find((x) => x.c === c);
+        return h('div.slat', {}, h('b', {}, c, v?.p ? h('span.meta', {}, ` ${v.p}`) : null),
+          h('button.btn.btn-ghost', { type: 'button', style: { fontSize: '10px', padding: '.3em .5em' }, onclick: () => { togglePanelVariant(c); paint(); } }, 'Drop'));
+      }))
+      : h('div.empty', {}, h('h3', {}, 'No variants yet'), h('p.meta', {}, 'Load a published panel above, or click rows in the table to add them.')));
+
+    field?.setPanel(panel);
+  }
+
+  const statEl = (v, l, tone) => h('div.stat', {}, h('div.stat-v', { 'data-tone': tone || null }, v), h('div.stat-l', {}, l));
+
+  if (!state.panel.length) {
+    const start = (panels.presets[gene.gene] || []).slice(-1)[0];
+    if (start) setPanel(start.variants.filter((c) => gene.variants.some((v) => v.c === c)));
+  }
+
+  const presetButtons = (panels.presets[gene.gene] || []).map((p) =>
+    h('button.btn', { type: 'button', title: p.detail, onclick: () => preset(p) }, p.name));
+
   root.append(h('div.page', {},
-    h('div.toolhead', {},
-      h('h1', {}, 'Panel lab'),
-      h('p.lead', {}, 'Pick a gene, load a panel, then add or drop variants. ',
-        'Every number is recomputed from gnomAD v4.1.0 allele counts as you click.')),
-    h('div.workspace', {}, rail, right)));
+    head({ kicker: `The panel desk · ${gene.disease}`, title: 'Work the panel, variant by variant.',
+      stand: 'Everything on this page recomputes as you click. The gold mark on each bar shows what the same number of variants could reach in that group if they had been chosen to lift the floor.',
+      aside: `${poolVariants(gene, opt()).length} modelled disease alleles in ${gene.gene} · ${index.genes[gene.gene].counts.plp} pathogenic ClinVar records, ${index.genes[gene.gene].counts.in_gnomad} of them seen in gnomAD` }),
 
-  function geneBtns() {
-    return h('div.rail-list', { role: 'group', 'aria-label': 'Gene' },
-      Object.values(index.genes).map((g) =>
-        h('button', { type: 'button', 'aria-pressed': g.gene === gene.gene ? 'true' : 'false',
-          onClick: async () => {
-            useGene(g.gene);
-            gene = await loadGene(g.gene);
-            if (!state.panel.length) {
-              const preset = panels.presets[g.gene]?.slice(-1)[0];
-              setPanel(preset ? preset.variants : buildPanel(gene, 10, 'frequency', state.opt));
-            }
-            compare = null;
-            field.setData(gene, state.opt.pops, state.opt);
-            renderRail(); renderAll();
-          } }, g.gene, h('small', {}, g.disease))));
-  }
+    h('div.toolbar', {},
+      h('label.field', {}, h('span', {}, 'Gene'), h('select', { onchange: (e) => {
+        useGene(e.target.value);
+        const next = `#/lab?g=${e.target.value}&keep=1`;
+        if (location.hash === next) dispatchEvent(new HashChangeEvent('hashchange'));
+        else location.hash = next;
+      } }, Object.keys(index.genes).map((g) => h('option', { value: g, selected: g === gene.gene ? true : null }, `${g} — ${index.genes[g].disease}`)))),
+      h('div.field.grow', {}, h('span', {}, 'Published panels'), h('div.btnrow', {}, presetButtons.length ? presetButtons : h('p.meta', {}, 'No published list for this gene; build one below.'))),
+      h('div.field', {}, h('span', {}, 'Read the bars as'),
+        h('div.pick', {}, MODES.map(([id, label]) => h('button', { type: 'button', 'aria-pressed': mode === id ? 'true' : 'false',
+          onclick: (e) => { mode = id; e.target.closest('.pick').querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-pressed', MODES[i][0] === id ? 'true' : 'false')); paint(); } }, label))))),
 
-  function renderRail() {
-    const presets = panels.presets[gene.gene] || [];
-    rail.replaceChildren(
-      h('section.rail-group', {}, h('h2', {}, 'Gene'), geneBtns()),
-      h('section.rail-group', {}, h('h2', {}, 'Start from'),
-        h('div.rail-list', {},
-          presets.map((p) => h('button', { type: 'button', title: p.detail,
-            onClick: () => { setPanel(p.variants); compare = detection(gene, p.variants, state.opt); compareName = p.name; renderAll(); } },
-            p.name, h('small', {}, `${p.variants.length} variants · published`))),
-          [10, 23, 50].map((k) => h('button', { type: 'button',
-            onClick: () => { setPanel(buildPanel(gene, k, 'frequency', state.opt)); renderAll(); } },
-            `Commonest ${k}`, h('small', {}, 'frequency-first, computed'))),
-          [10, 23, 50].map((k) => h('button', { type: 'button',
-            onClick: () => { setPanel(buildPanel(gene, k, 'maximin', state.opt)); renderAll(); } },
-            `Equity-first ${k}`, h('small', {}, 'lifts the worst-served group'))),
-          h('button', { type: 'button', onClick: () => { setPanel([]); renderAll(); } }, 'Empty panel', h('small', {}, 'start from nothing')))),
-      h('section.rail-group', {}, h('h2', {}, 'What counts as a disease allele'),
-        h('label.check', {}, h('input', { type: 'checkbox', checked: state.opt.vvcc,
-          onChange: (e) => { state.opt.vvcc = e.target.checked; update({ opt: state.opt }); renderAll(); } }),
-          h('span', {}, 'Include variants of varying clinical consequence')),
-        h('label.check', {}, h('input', { type: 'checkbox', checked: state.opt.minStars >= 2,
-          onChange: (e) => { state.opt.minStars = e.target.checked ? 2 : 1; update({ opt: state.opt }); renderAll(); } }),
-          h('span', {}, 'Only ClinVar two-star and better')),
-        h('p.meta.faint', {}, 'Tract-length variants are never counted as disease alleles on their own.')),
-      h('section.rail-group', {}, h('h2', {}, 'Ancestry groups shown'),
-        POPS.map((p) => h('label.check', {}, h('input', { type: 'checkbox', checked: state.opt.pops.includes(p.id),
-          onChange: (e) => {
-            const set = new Set(state.opt.pops);
-            e.target.checked ? set.add(p.id) : set.delete(p.id);
-            if (!set.size) { set.add(p.id); e.target.checked = true; }
-            state.opt.pops = POPS.map((x) => x.id).filter((x) => set.has(x));
-            update({ opt: state.opt });
-            field.setData(gene, state.opt.pops, state.opt);
-            renderAll();
-          } }), h('span', {}, p.label)))));
-  }
+    h('div.workgrid', {},
+      h('div', {},
+        h('figure', {}, h('div.spotwrap', {}, canvas),
+          h('figcaption', {}, h('b', {}, 'The field. '), 'One ring per disease allele, by ancestry group. Red rings are the ones this panel finds.')),
+        h('div', { style: { marginTop: '18px' } }, chartBox),
+        h('div.stats', { style: { marginTop: '22px' } }, statsBox),
+        band('What to add next', 'Ranked by how much each variant lifts the group that is currently worst served.', nextBox),
+        band('Every modelled variant', 'Click a row to put it on the panel or take it off.',
+          h('div.toolbar', { style: { borderBottomWidth: '1px', marginBottom: '10px' } },
+            h('label.field.grow', {}, h('span', {}, 'Search'), h('input', { type: 'text', placeholder: 'c.1521_1523del, p.Phe508del, F508del…', oninput: (e) => { search = e.target.value; paint(); } })),
+            h('label.field', {}, h('span', {}, 'Sort by'), h('select', { onchange: (e) => { sortBy = e.target.value; paint(); } },
+              h('option', { value: 'worst' }, 'Frequency in the worst-served group'),
+              h('option', { value: 'mean' }, 'Mean frequency across groups'),
+              h('option', { value: 'panel' }, 'On the panel first')))),
+          h('div.varrow', { style: { pointerEvents: 'none', borderBottom: '1px solid var(--rule)' } },
+            h('span', {}), h('span.meta', {}, 'Variant'), h('span.meta', { style: { textAlign: 'right' } }, 'Mean AF'), h('span.meta', { style: { textAlign: 'right' } }, 'Worst group')),
+          listBox)),
 
-  function renderAll() {
-    const opt = state.opt;
-    const pops = opt.pops;
-    const d = detection(gene, state.panel, opt);
-    const q = pool(gene, opt);
-    const epi = epidemiology(gene, opt);
-    const worst = pops.reduce((a, p) => (d[p] < d[a] ? p : a), pops[0]);
-    const best = pops.reduce((a, p) => (d[p] > d[a] ? p : a), pops[0]);
-    const inPanel = new Set(state.panel.filter((c) => poolVariants(gene, opt).some((v) => v.c === c)));
-    field.setPanel(inPanel);
+      h('aside', {},
+        h('div.boxout', {},
+          h('h3', {}, 'This panel'),
+          panelBox,
+          h('div.btnrow', { style: { marginTop: '14px' } },
+            h('button.btn.btn-solid', { type: 'button', onclick: () => {
+              const name = prompt('Name this panel', `${gene.gene} ${state.panel.length} variants`);
+              if (!name) return;
+              const e = savePanel(name, gene); note(`Saved “${name}”`, '#/archive'); toast('Saved to Back issues'); pinCompare({ id: e.id, name, gene: gene.gene, code: e.code });
+            } }, 'Save'),
+            h('button.btn', { type: 'button', onclick: async () => {
+              try { await navigator.clipboard.writeText(shareURL(gene)); toast('Share link copied'); }
+              catch { prompt('Copy this link', shareURL(gene)); }
+            } }, 'Share link'),
+            h('button.btn', { type: 'button', onclick: () => {
+              const d = detection(gene, state.panel, opt());
+              const rows = [['gene', 'variant', 'protein', 'clinvar', ...opt().pops.map((p) => `af_${p}`)].join(',')];
+              for (const c of state.panel) {
+                const v = gene.variants.find((x) => x.c === c);
+                if (v) rows.push([gene.gene, v.c, v.p || '', v.sig, ...opt().pops.map((p) => (v.af[p] ?? 0).toExponential(4))].join(','));
+              }
+              rows.push('', ['detection', ...opt().pops].join(','), ['share_of_pool', ...opt().pops.map((p) => (d[p] ?? 0).toFixed(4))].join(','));
+              download(`spotcheck-${gene.gene}-${state.panel.length}.csv`, rows.join('\n'));
+            } }, 'CSV'),
+            h('button.btn.btn-ghost', { type: 'button', onclick: () => { setPanel([]); paint(); } }, 'Clear')),
+          h('p.meta', { style: { marginTop: '10px' } }, 'Saved in this browser only. Nothing leaves the page.')),
 
-    const modeBtn = (id, label) => h('button.btn.sm', { type: 'button', 'aria-pressed': mode === id ? 'true' : 'false',
-      onClick: () => { mode = id; renderAll(); } }, label);
+        h('div.boxout', { style: { marginTop: '18px' } },
+          h('h3', {}, 'Modelling switches'),
+          h('label.check', {}, h('input', { type: 'checkbox', checked: state.opt.vvcc ? true : null,
+            onchange: (e) => { update({ opt: { ...state.opt, vvcc: e.target.checked } }); field.setData(gene, opt().pops, opt()); paint(); } }),
+            h('span', {}, 'Count variants of varying clinical consequence (R117H, GJB2 V37I and similar). Off by default: including them roughly triples the European CF carrier frequency.')),
+          h('label.check', { style: { marginTop: '10px' } }, h('input', { type: 'checkbox', checked: state.opt.minStars === 0 ? true : null,
+            onchange: (e) => { update({ opt: { ...state.opt, minStars: e.target.checked ? 0 : 1 } }); field.setData(gene, opt().pops, opt()); paint(); } }),
+            h('span', {}, 'Include ClinVar records with no review star.'))),
 
-    const o = outcomes(d[worst]);
-    const says = {
-      allele: `of the disease alleles carried by ${popLabel(worst)} genomes are on this panel. In ${popShort(best)} genomes it is ${pct(d[best])}.`,
-      newborn: `chance this panel sees at least one variant in an affected ${popShort(worst)} newborn — the result most programmes act on. In ${popShort(best)} newborns it is ${pct(outcomes(d[best]).atLeastOne)}.`,
-      both: `chance both alleles are found in an affected ${popShort(worst)} newborn, which is what gives a genetic diagnosis straight from the screen.`
-    };
-    const figure = mode === 'allele' ? d[worst] : mode === 'newborn' ? o.atLeastOne : o.both;
+        h('figure', { style: { marginTop: '20px' } },
+          h('img.cut', { src: art('loupe'), alt: '' }),
+          h('figcaption', {}, 'A panel is a reading list. What is not on it is not read.')),
 
-    right.replaceChildren(
-      h('div.answer', {},
-        h('p.meta', {}, `${gene.gene} · ${gene.disease} · ${inPanel.size} of ${poolVariants(gene, opt).length} pathogenic variants on the panel`),
-        h('div.answer-fig', {}, h('span', { class: figure < 0.5 ? 'bad' : 'lit' }, pct(figure))),
-        h('p.answer-say', {}, says[mode]),
-        h('div.hero-btns.no-print', {}, modeBtn('allele', 'Allele detection'), modeBtn('newborn', 'Affected newborn, ≥1 variant'), modeBtn('both', 'Affected newborn, both'))),
-      strip,
-      h('p.meta.strip-legend', {},
-        h('span', {}, h('i.dot.found'), 'found by this panel'),
-        h('span', {}, h('i.dot.missed'), 'missed'),
-        h('span.faint', {}, `each spot is 1/40 of a group's disease alleles`)),
-      h('div.block', {},
-        h('h2', {}, mode === 'allele' ? 'Detection by ancestry group' : 'By ancestry group'),
-        detectionChart(d, pops, { mode, compare, compareName }),
-        compare ? h('p.meta.faint', {}, `the thin line marks ${compareName}`) : null,
-        tableView(['Ancestry group', 'Allele detection', 'Affected newborn, ≥1', 'Both alleles', 'Carrier frequency', 'Affected births per 100,000'],
-          pops.map((p) => [popLabel(p), pct(d[p], 1), pct(outcomes(d[p]).atLeastOne, 1), pct(outcomes(d[p]).both, 1),
-            `1 in ${Math.round(1 / Math.max(epi[p].carrier, 1e-9))}`, (1e5 * epi[p].affected).toFixed(1)]))),
-      variantBlock(gene, opt, d, q, worst, inPanel),
-      suggestBlock(gene, opt, worst),
-      h('div.actions.no-print', {},
-        h('button.btn.primary', { onClick: () => {
-          const name = prompt('Name this panel', `${gene.gene} ${inPanel.size}-variant`);
-          if (name) { savePanel(name, gene); toast('Saved on this device'); }
-        } }, 'Save panel'),
-        h('button.btn', { onClick: async () => {
-          const url = shareURL(gene);
-          try { await navigator.clipboard.writeText(url); toast('Link copied'); }
-          catch { prompt('Copy this link', url); }
-        } }, 'Copy share link'),
-        h('button.btn', { onClick: () => exportCSV(gene, opt, d, inPanel) }, 'Export CSV'),
-        h('a.btn', { href: '#/design' }, 'Build a better panel →')));
-  }
+        h('p.meta', { style: { marginTop: '16px' } },
+          'Next: ', h('a.jump', { href: '#/design' }, 'grow a panel from nothing'), ' or ',
+          h('a.jump', { href: '#/births' }, 'turn this into births'), '.')))));
 
-  function variantBlock(gene, opt, d, q, worst, inPanel) {
-    const vs = poolVariants(gene, opt);
-    const globalAF = (v) => MAIN_POPS.reduce((s, p) => s + (v.af[p] ?? 0), 0) / MAIN_POPS.length;
-    let rows = vs.map((v) => ({ v, on: inPanel.has(v.c), af: globalAF(v),
-      share: q[worst] ? (v.af[worst] ?? 0) / q[worst] : 0 }));
-    if (filter) {
-      const f = filter.toLowerCase();
-      rows = rows.filter((r) => (r.v.c + ' ' + (r.v.p || '') + ' ' + r.v.v).toLowerCase().includes(f));
-    }
-    const key = sort.key;
-    rows.sort((a, b) => {
-      const va = key === 'name' ? (a.v.p || a.v.c) : key === 'on' ? (a.on ? 1 : 0) : key === 'share' ? a.share : key === 'stars' ? a.v.st : a.af;
-      const vb = key === 'name' ? (b.v.p || b.v.c) : key === 'on' ? (b.on ? 1 : 0) : key === 'share' ? b.share : key === 'stars' ? b.v.st : b.af;
-      return (va < vb ? -1 : va > vb ? 1 : 0) * sort.dir;
-    });
-    const shown = showAll ? rows : rows.slice(0, 60);
-    const th = (label, k, cls = '') => h(`th${cls}`, { onClick: () => { sort = { key: k, dir: sort.key === k ? -sort.dir : -1 }; renderAll(); },
-      'aria-sort': sort.key === k ? (sort.dir === 1 ? 'ascending' : 'descending') : 'none', tabindex: '0',
-      onKeydown: (e) => { if (e.key === 'Enter') { sort = { key: k, dir: sort.key === k ? -sort.dir : -1 }; renderAll(); } } }, label);
-    return h('div.block', {},
-      h('h2', {}, 'The variants'),
-      h('p.lead', {}, 'Click a row to put a variant on the panel or take it off. ',
-        `“Share in ${popShort(worst)}” is how much of that group's disease allele pool one variant accounts for.`),
-      h('div.hero-btns.no-print', { style: { margin: '1rem 0 0' } },
-        h('input', { type: 'text', value: filter, placeholder: 'Find a variant…', 'aria-label': 'Find a variant',
-          onInput: (e) => { filter = e.target.value; renderAll(); } }),
-        h('button.btn.sm', { onClick: () => { showAll = !showAll; renderAll(); } }, showAll ? 'Show fewer' : `Show all ${rows.length}`)),
-      h('div.vtable', {}, h('table', {},
-        h('thead', {}, h('tr', {}, h('th', {}, ''), th('Variant', 'name'), h('th', {}, 'HGVS'), h('th', {}, 'Effect'),
-          th('ClinVar', 'stars', '.num'), th(`Share in ${popShort(worst)}`, 'share', '.num'), th('Mean allele freq.', 'af', '.num'))),
-        h('tbody', {}, shown.map((r) => h('tr', { 'data-on': r.on ? '1' : '0',
-          onClick: () => { togglePanelVariant(r.v.c); renderAll(); } },
-          h('td', {}, h('button', { type: 'button', 'aria-label': `${r.on ? 'Remove' : 'Add'} ${r.v.p || r.v.c}`, tabindex: '0' }, r.on ? '✓' : '+')),
-          h('td', {}, r.v.p || r.v.c, r.v.fl ? ' ' : null, r.v.fl ? h('span.tag', { title: r.v.note || '' }, r.v.fl) : null),
-          h('td.vcode', {}, r.v.c),
-          h('td.dim', {}, consequence(r.v.cons)),
-          h('td.num', {}, '★'.repeat(r.v.st || 0) || '—'),
-          h('td.num', {}, pct(r.share, 1)),
-          h('td.num', {}, r.af < 1e-5 ? r.af.toExponential(1) : r.af.toFixed(5)))))),
-      !showAll && rows.length > 60 ? h('p.meta.faint', {}, `60 of ${rows.length} shown, ordered by ${key}`) : null));
-  }
-
-  function suggestBlock(gene, opt, worst) {
-    const nb = nextBest(gene, state.panel, opt, 6);
-    return h('div.block', {},
-      h('h2', {}, `What to add next for ${popShort(nb.worst)} genomes`),
-      h('p.lead', {}, 'The six variants that would move the worst-served group furthest right now. ',
-        'Adding one re-ranks the rest, because the worst-served group changes.'),
-      h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, 'Variant'), h('th', {}, 'HGVS'),
-        h('th.num', {}, `Gain for ${popShort(nb.worst)}`), h('th.num', {}, 'Mean gain, all groups'), h('th', {}, ''))),
-        h('tbody', {}, nb.rows.map(({ v, gainWorst, gainAll }) => h('tr', {},
-          h('td', {}, v.p || v.c), h('td.vcode', {}, v.c),
-          h('td.num', {}, `+${(100 * gainWorst).toFixed(1)} pts`),
-          h('td.num.dim', {}, `+${(100 * gainAll).toFixed(1)} pts`),
-          h('td.num', {}, h('button.btn.sm.no-print', { onClick: () => { togglePanelVariant(v.c); renderAll(); } }, 'Add')))))));
-  }
-
-  function exportCSV(gene, opt, d, inPanel) {
-    const q = pool(gene, opt);
-    const head = ['gene', 'hgvsc', 'hgvsp', 'gnomad_variant_id', 'clinvar_significance', 'gold_stars', 'on_panel',
-      ...opt.pops.map((p) => `af_${p}`), ...opt.pops.map((p) => `share_of_pool_${p}`)];
-    const lines = [head.join(',')];
-    for (const v of poolVariants(gene, opt)) {
-      lines.push([gene.gene, v.c, v.p || '', v.v, v.sig, v.st, inPanel.has(v.c) ? 1 : 0,
-        ...opt.pops.map((p) => (v.af[p] ?? 0).toExponential(4)),
-        ...opt.pops.map((p) => (q[p] ? (v.af[p] ?? 0) / q[p] : 0).toFixed(5))].join(','));
-    }
-    lines.push('');
-    lines.push(`# panel detection by ancestry group (${new Date().toISOString().slice(0, 10)})`);
-    lines.push(['# group', 'allele_detection', 'affected_newborn_at_least_one', 'affected_newborn_both'].join(','));
-    for (const p of opt.pops) lines.push(['#', p, d[p].toFixed(4), outcomes(d[p]).atLeastOne.toFixed(4), outcomes(d[p]).both.toFixed(4)].join(','));
-    lines.push('# source: gnomAD v4.1.0 joint allele counts, ClinVar 2026-10-11, computed in-browser by Spotcheck');
-    download(`spotcheck-${gene.gene}-${inPanel.size}-variants.csv`, lines.join('\n'));
-    toast(`${num(poolVariants(gene, opt).length)} variants exported`);
-  }
-
-  field.setData(gene, state.opt.pops, state.opt);
-  renderRail();
-  renderAll();
-  const ro = new ResizeObserver(() => field.resize());
-  ro.observe(strip);
-  return { destroy() { ro.disconnect(); field.destroy(); } };
+  field = new SpotField(canvas, { perPop: 72, cols: 9, labels: true, narrowPops: 4 });
+  field.setData(gene, opt().pops, opt());
+  paint();
+  const onResize = () => field.resize();
+  addEventListener('resize', onResize);
+  requestAnimationFrame(onResize);
+  return () => { removeEventListener('resize', onResize); field.destroy(); };
 }

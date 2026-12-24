@@ -1,151 +1,125 @@
-import { h, pct, popShort, popLabel, lineChart, tableView, stat, toast } from '../ui.js';
+import { h, pct, popLabel, popShort, lineChart, tableView, toast, download } from '../ui.js';
+import { head, band, art } from '../paper.js';
 import { loadGene } from '../data.js';
-import { SpotField } from '../spots.js';
-import { frontier, detection, buildPanel, costOfEquity, poolVariants, outcomes } from '../model.js';
-import { state, update, useGene, setPanel } from '../state.js';
+import { state, setPanel, note, savePanel, pinCompare } from '../state.js';
+import { frontier, buildPanel, detection, costOfEquity, poolVariants, MAIN_POPS } from '../model.js';
 
-export default async function design({ root, params, index, panels }) {
-  if (params.get('g') && index.genes[params.get('g')]) useGene(params.get('g'));
-  let gene = await loadGene(state.gene);
-  let k = Math.max(5, Math.min(60, state.panel.length || 23));
-  let kmax = 80;
+export default async function design({ root, panels, index, go }) {
+  const gene = await loadGene(state.gene);
+  const opt = { ...state.opt, pops: state.opt.pops?.length ? state.opt.pops : MAIN_POPS };
+  const pops = opt.pops;
+  const maxK = Math.min(80, poolVariants(gene, opt).length);
+  let k = Math.min(maxK, Math.max(4, state.panel.length || 23));
+  let target = state.programme.floor || 0.8;
 
-  const strip = h('canvas.strip', { 'aria-hidden': 'true' });
-  const field = new SpotField(strip, { perPop: 40, cols: 10, labels: true });
-  const chartBox = h('div.chartbox');
-  const sideBox = h('div');
-  const tailBox = h('div');
+  const t0 = performance.now();
+  const fFair = frontier(gene, maxK, 'maximin', opt);
+  const fCommon = frontier(gene, maxK, 'frequency', opt);
+  const ms = Math.round(performance.now() - t0);
 
-  const geneSel = h('select', { 'aria-label': 'Gene',
-    onChange: async (e) => { useGene(e.target.value); gene = await loadGene(e.target.value); field.setData(gene, state.opt.pops, state.opt); draw(); } },
-    Object.values(index.genes).map((g) => h('option', { value: g.gene, selected: g.gene === gene.gene }, `${g.gene} — ${g.disease}`)));
+  const readBox = h('div.stats');
+  const costBox = h('div.stats');
+  const chartBox = h('div');
+  const listBox = h('div');
 
-  const kInput = h('input', { type: 'range', min: '1', max: String(kmax), value: String(k), 'aria-label': 'Panel size',
-    onInput: (e) => { k = Number(e.target.value); draw(); } });
+  const kAt = (f, i) => f[Math.min(f.length, Math.max(1, i)) - 1];
+
+  function paint() {
+    const a = kAt(fCommon, k), b = kAt(fFair, k);
+    readBox.replaceChildren(
+      stat(String(k), 'variants of budget'),
+      stat(pct(a.min, 1), 'worst-served group, commonest-first', 'bad'),
+      stat(pct(b.min, 1), 'worst-served group, chosen for the floor', 'good'),
+      stat(`${(100 * (b.min - a.min)).toFixed(0)} pts`, 'what the choice is worth to that group'));
+
+    const cFair = costOfEquity(gene, target, 'maximin', opt, 120);
+    const cCommon = costOfEquity(gene, target, 'frequency', opt, 120);
+    costBox.replaceChildren(
+      stat(cFair.reached ? String(cFair.k) : `>${cFair.k}`, `variants to get every group to ${pct(target, 0)}, choosing for the floor`, 'good'),
+      stat(cCommon.reached ? String(cCommon.k) : `>${cCommon.k}`, `variants to do it commonest-first`, 'bad'),
+      stat(cFair.reached && cCommon.reached ? `${cCommon.k - cFair.k}` : '—', 'extra variants the old habit costs'),
+      stat(`${ms} ms`, `to compute both ${maxK}-variant frontiers in this page`));
+
+    chartBox.replaceChildren(lineChart({
+      series: [
+        { name: 'Worst group · chosen for the floor', color: '#2f6f72', points: fFair.map((r) => ({ k: r.k, v: r.min })) },
+        { name: 'Worst group · commonest first', color: '#c0392b', points: fCommon.map((r) => ({ k: r.k, v: r.min })) },
+        { name: 'Average across groups · floor-first', color: 'rgba(29,32,48,.55)', dash: '4 4', points: fFair.map((r) => ({ k: r.k, v: r.mean })) },
+        { name: 'Average across groups · commonest first', color: 'rgba(29,32,48,.3)', dash: '2 4', points: fCommon.map((r) => ({ k: r.k, v: r.mean })) }
+      ],
+      xLabel: 'variants on the panel', yLabel: 'share of that group’s disease alleles found',
+      xMax: maxK, markers: [{ k, label: `${k}` }],
+      onHover: (hk) => { if (hk) { k = hk; sizeInput.value = String(hk); paint(); } }
+    }));
+
+    const chosen = buildPanel(gene, k, 'maximin', opt);
+    const common = buildPanel(gene, k, 'frequency', opt);
+    const onlyFair = chosen.filter((c) => !common.includes(c));
+    listBox.replaceChildren(
+      h('p.meta', {}, `${onlyFair.length} of the ${k} variants differ between the two methods. These are the ones only the floor-first panel carries.`),
+      h('div', {}, onlyFair.slice(0, 14).map((c) => {
+        const v = gene.variants.find((x) => x.c === c);
+        const best = pops.reduce((m, p) => ((v.af[p] ?? 0) > (v.af[m] ?? 0) ? p : m), pops[0]);
+        return h('div.slat', {}, h('b', {}, c, h('span.meta', {}, v.p ? ` ${v.p}` : '')),
+          h('span.meta', {}, `commonest in ${popLabel(best)} · ${(100 * (v.af[best] ?? 0)).toFixed(3)}%`));
+      })));
+  }
+
+  const stat = (v, l, tone) => h('div.stat', {}, h('div.stat-v', { 'data-tone': tone || null }, v), h('div.stat-l', {}, l));
+
+  const sizeInput = h('input', { type: 'range', min: '1', max: String(maxK), value: String(k), 'aria-label': 'Panel size',
+    oninput: (e) => { k = Number(e.target.value); paint(); } });
 
   root.append(h('div.page', {},
-    h('div.toolhead', {},
-      h('h1', {}, 'Two ways to grow a panel'),
-      h('p.lead', {}, 'Add variants one at a time, either commonest-first or choosing each variant to lift the worst-served ancestry group. ',
-        'Both curves are computed in your browser from the same gnomAD allele counts.')),
-    h('div.designbar.no-print', {},
-      h('label.hero-slider', {}, h('span.meta', {}, 'Gene'), geneSel),
-      h('label.hero-slider', {}, h('span.meta', {}, 'Panel size'), kInput),
-      sideBox),
-    chartBox, strip,
-    h('p.meta.strip-legend', {},
-      h('span', {}, h('i.dot.found'), 'found by the equity-first panel at this size'),
-      h('span', {}, h('i.dot.missed'), 'missed')),
-    tailBox));
+    head({ kicker: `Composing room · ${gene.disease}`, title: 'Set the panel one variant at a time.',
+      stand: 'Two rules for growing a panel. Commonest alleles first, which is how these lists actually grew. Or each variant chosen to lift whichever ancestry group is worst served. The gap between the curves is what the habit costs.',
+      aside: `${poolVariants(gene, opt).length} candidate variants in ${gene.gene}. Both frontiers are recomputed here, not stored.` }),
 
-  field.setData(gene, state.opt.pops, state.opt);
+    h('div.toolbar', {},
+      h('label.field.grow', {}, h('span', {}, 'Panel size'), sizeInput),
+      h('label.field', {}, h('span', {}, 'Floor to clear'),
+        h('select', { onchange: (e) => { target = Number(e.target.value); paint(); } },
+          [0.5, 0.6, 0.7, 0.8, 0.9].map((t) => h('option', { value: String(t), selected: Math.abs(t - target) < 1e-9 ? true : null }, pct(t, 0)))))),
 
-  function draw() {
-    const opt = state.opt;
-    const pops = opt.pops;
-    const n = poolVariants(gene, opt).length;
-    kmax = Math.min(80, n);
-    kInput.max = String(kmax);
-    k = Math.min(k, kmax);
-    const fFreq = frontier(gene, kmax, 'frequency', opt);
-    const fFair = frontier(gene, kmax, 'maximin', opt);
-    const panelFair = fFair.slice(0, k).map((r) => r.variant);
-    const panelFreq = fFreq.slice(0, k).map((r) => r.variant);
-    const dFair = detection(gene, panelFair, opt);
-    const dFreq = detection(gene, panelFreq, opt);
-    const worstFair = pops.reduce((a, p) => (dFair[p] < dFair[a] ? p : a), pops[0]);
-    const worstFreq = pops.reduce((a, p) => (dFreq[p] < dFreq[a] ? p : a), pops[0]);
-    field.setPanel(panelFair);
+    h('div.workgrid', {},
+      h('div', {},
+        h('figure', {}, chartBox, h('figcaption', {}, h('b', {}, 'Figure 2. '), 'Detection of the worst-served ancestry group as a panel grows, under the two rules. Drag across the chart to move the marker.')),
+        h('div.stats', { style: { marginTop: '20px' } }, readBox),
+        band('The cost of equity', `How many variants each rule needs before every ancestry group clears ${pct(target, 0)}.`, costBox),
+        band('What the floor-first panel carries that the other does not', '', listBox),
+        band('The two panels, variant by variant', '',
+          tableView(['#', 'Floor-first', 'Commonest-first'],
+            Array.from({ length: k }, (_, i) => [String(i + 1), fFair[i]?.variant ?? '—', fCommon[i]?.variant ?? '—']),
+            { caption: 'Show both lists' }))),
 
-    const hoverLine = h('p.meta', { style: { minHeight: '1.4em' } },
-      `At ${k} variants: worst-served group ${pct(fFair[k - 1].min)} equity-first, ${pct(fFreq[k - 1].min)} commonest-first.`);
-    const chart = lineChart({
-      xLabel: 'variants on the panel', yLabel: 'allele detection in the worst-served group',
-      xMax: kmax, yMax: 1, markers: [{ k, label: `${k} variants` }],
-      series: [
-        { name: 'equity-first (worst)', color: '#f2b544', points: fFair.map((r) => ({ k: r.k, v: r.min })) },
-        { name: 'commonest (worst)', color: '#e2553d', points: fFreq.map((r) => ({ k: r.k, v: r.min })) },
-        { name: 'commonest (best)', color: 'rgba(233,238,242,0.45)', dash: '4 4', points: fFreq.map((r) => ({ k: r.k, v: r.max })) }
-      ],
-      onHover: (kk) => {
-        if (!kk) return;
-        hoverLine.textContent = `${kk} variants — equity-first worst group ${pct(fFair[kk - 1].min)}, commonest-first worst group ${pct(fFreq[kk - 1].min)}, commonest-first best group ${pct(fFreq[kk - 1].max)}.`;
-      }
-    });
-    chartBox.replaceChildren(
-      h('h2.sub', {}, 'The floor each method reaches'),
-      chart,
-      h('p.meta.faint', {}, 'horizontal axis: variants on the panel. vertical axis: share of a group\u2019s disease alleles the panel sees.'),
-      hoverLine,
-      tableView(['Panel size', 'Equity-first, worst group', 'Commonest-first, worst group', 'Commonest-first, best group', 'Gap, commonest-first'],
-        fFair.filter((r) => r.k % 5 === 0 || r.k === 1).map((r) => {
-          const q = fFreq[r.k - 1];
-          return [r.k, pct(r.min, 1), pct(q.min, 1), pct(q.max, 1), `${(100 * q.gap).toFixed(0)} pts`];
-        }), { caption: 'Show the curve as numbers' }));
+      h('aside', {},
+        h('div.boxout', {},
+          h('h3', {}, 'Take this panel with you'),
+          h('p.meta', {}, `The ${k}-variant panel chosen for the floor, put on the desk so you can edit it.`),
+          h('div.btnrow', { style: { marginTop: '12px' } },
+            h('button.btn.btn-red', { type: 'button', onclick: () => {
+              setPanel(buildPanel(gene, k, 'maximin', opt));
+              note(`Adopted a ${k}-variant floor-first ${gene.gene} panel`, '#/lab');
+              toast('On the panel desk'); go('#/lab');
+            } }, 'Open on the panel desk'),
+            h('button.btn', { type: 'button', onclick: () => {
+              setPanel(buildPanel(gene, k, 'maximin', opt));
+              const e = savePanel(`${gene.gene} floor-first ${k}`, gene);
+              pinCompare({ id: e.id, name: e.name, gene: gene.gene, code: e.code });
+              note(`Saved a ${k}-variant floor-first ${gene.gene} panel`, '#/archive');
+              toast('Saved and pinned for comparison');
+            } }, 'Save and pin'),
+            h('button.btn.btn-ghost', { type: 'button', onclick: () => {
+              const rows = ['k,floor_first,commonest_first,floor_first_worst,commonest_worst'];
+              for (let i = 0; i < maxK; i++) rows.push([i + 1, fFair[i].variant, fCommon[i].variant, fFair[i].min.toFixed(4), fCommon[i].min.toFixed(4)].join(','));
+              download(`spotcheck-${gene.gene}-frontier.csv`, rows.join('\n'));
+            } }, 'CSV'))),
+        h('figure', { style: { marginTop: '20px' } }, h('img.cut', { src: art('press'), alt: '' }),
+          h('figcaption', {}, 'Composing by hand: every variant on a panel displaces another. The arithmetic says which swap is worth making.')),
+        h('div.boxout', { style: { marginTop: '18px' } },
+          h('h3', {}, 'What “equity-first” means here'),
+          h('p.meta', {}, 'A greedy maximin search: at each step take the variant that leaves the lowest group highest, breaking ties by the sum of log detection rates, then by total detection. Two rounds of swap moves follow. It is a heuristic, not a proof of optimality, and maximin is only one definition of fairness — ',
+            h('a.jump', { href: '#/method' }, 'the method page'), ' lists the others.'))))));
 
-    const eq = costOfEquity(gene, 0.8, 'maximin', state.opt, Math.min(200, n));
-    const eqFreq = costOfEquity(gene, 0.8, 'frequency', state.opt, Math.min(200, n));
-    sideBox.replaceChildren(h('div.designstats', {},
-      h('div', {}, h('b', {}, pct(fFair[k - 1].min)), h('span', {}, `floor at ${k} variants, equity-first`)),
-      h('div', {}, h('b', { class: 'bad' }, pct(fFreq[k - 1].min)), h('span', {}, `floor at ${k} variants, commonest-first`))));
-
-    tailBox.replaceChildren(
-      h('div.block', {},
-        h('h2', {}, 'What it costs to put a floor under everyone'),
-        h('div.stats4', {},
-          stat(eq.reached ? `${eq.k}` : `>${eq.k}`, 'variants before every group reaches 80% allele detection, equity-first'),
-          stat(eqFreq.reached ? `${eqFreq.k}` : `>${eqFreq.k}`, 'the same floor, commonest-first', { tone: 'bad' }),
-          stat(pct(dFair[worstFair]), `worst group now (${popShort(worstFair)}), equity-first`),
-          stat(pct(outcomes(dFair[worstFair]).atLeastOne), 'chance of seeing at least one allele in an affected newborn there'))),
-      h('div.block', {},
-        h('h2', {}, `What the two panels of ${k} disagree about`),
-        diffTable(panelFreq, panelFair, gene, state.opt)),
-      h('div.block', {},
-        h('h2', {}, 'Group by group at this size'),
-        h('div.cols2', {},
-          h('div', {}, h('p.meta.barhead', {}, `Commonest ${k} · worst group ${popShort(worstFreq)}`), barList(dFreq, pops)),
-          h('div', {}, h('p.meta.barhead', {}, `Equity-first ${k} · worst group ${popShort(worstFair)}`), barList(dFair, pops, dFreq)))),
-      h('div.actions.no-print', {},
-        h('button.btn.primary', { onClick: () => { setPanel(panelFair); toast(`${k}-variant equity-first panel loaded`); location.hash = '#/lab'; } },
-          `Open the equity-first ${k} in the lab`),
-        h('button.btn', { onClick: () => { setPanel(panelFreq); toast(`${k}-variant commonest-first panel loaded`); location.hash = '#/lab'; } },
-          `Open the commonest ${k}`),
-        h('a.btn', { href: '#/births' }, 'See it as missed newborns →')));
-  }
-
-  function barList(d, pops, compare) {
-    const rows = pops.map((p) => ({ p, v: d[p], c: compare ? compare[p] : null }));
-    const worst = rows.reduce((a, b) => (b.v < a.v ? b : a), rows[0]);
-    return h('div.detbars', {}, rows.map((r) => h('div.detrow', { 'data-worst': r.p === worst.p ? '' : null },
-      h('div.detrow-label', { title: popLabel(r.p) }, popShort(r.p)),
-      h('div.detbar', { style: { '--v': `${Math.max(0, Math.min(1, r.v)) * 100}%` } },
-        h('div.detbar-fill'),
-        r.c != null ? h('div.detbar-mark', { style: { left: `${Math.max(0, Math.min(1, r.c)) * 100}%` }, title: `commonest-first: ${pct(r.c)}` }) : null),
-      h('div.detrow-val', {}, pct(r.v)))));
-  }
-
-  function diffTable(freqPanel, fairPanel, gene, opt) {
-    const a = new Set(freqPanel), b = new Set(fairPanel);
-    const byC = new Map(poolVariants(gene, opt).map((v) => [v.c, v]));
-    const onlyFair = [...b].filter((c) => !a.has(c));
-    const onlyFreq = [...a].filter((c) => !b.has(c));
-    const row = (c, where) => {
-      const v = byC.get(c);
-      if (!v) return null;
-      const best = opt.pops.reduce((x, p) => ((v.af[p] ?? 0) > (v.af[x] ?? 0) ? p : x), opt.pops[0]);
-      return [v.p || v.c, v.c, where, popShort(best), (v.af[best] ?? 0).toExponential(1)];
-    };
-    const rows = [...onlyFair.map((c) => row(c, 'equity-first only')), ...onlyFreq.map((c) => row(c, 'commonest-first only'))].filter(Boolean);
-    if (!rows.length) return h('p.lead', {}, 'At this size the two methods choose the same variants.');
-    return h('div', {},
-      h('p.lead', {}, `${onlyFair.length} variants are on the equity-first panel and not the commonest-first one. `,
-        'The “commonest allele group” column is where each variant is most frequent — that is why the two lists differ.'),
-      h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, 'Variant'), h('th', {}, 'HGVS'), h('th', {}, 'On'), h('th', {}, 'Commonest in'), h('th.num', {}, 'Allele freq. there'))),
-        h('tbody', {}, rows.map((r) => h('tr', {}, h('td', {}, r[0]), h('td.vcode', {}, r[1]), h('td.dim', {}, r[2]), h('td', {}, r[3]), h('td.num', {}, r[4]))))));
-  }
-
-  draw();
-  const ro = new ResizeObserver(() => field.resize());
-  ro.observe(strip);
-  return { destroy() { ro.disconnect(); field.destroy(); } };
+  paint();
 }

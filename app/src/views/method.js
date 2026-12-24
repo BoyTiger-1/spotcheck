@@ -1,4 +1,5 @@
 import { h, pct, popShort, popLabel, stat, tableView } from '../ui.js';
+import { head, band, art } from '../paper.js';
 import { loadGene } from '../data.js';
 import { detection, outcomes, epidemiology, MAIN_POPS } from '../model.js';
 
@@ -30,13 +31,12 @@ export default async function method({ root, panels }) {
   const epi = epidemiology(gene, OPT);
 
   root.append(h('div.page', {},
-    h('div.toolhead', {},
-      h('h1', {}, 'Method, validation and limits'),
-      h('p.lead', {}, 'Everything in Spotcheck comes out of two public datasets and about forty lines of arithmetic. ',
-        'This page is the arithmetic, the check against an independent published study, and the list of things it cannot tell you.')),
+    head({ kicker: 'Method & limits', title: 'The arithmetic, the check, and what it cannot tell you.',
+      stand: 'Everything in Spotcheck comes out of two public datasets and about forty lines of arithmetic. Nothing is simulated and nothing is fitted to the result.',
+      cut: 'loupe' }),
 
-    h('div.block', {},
-      h('h2', {}, 'The arithmetic'),
+    h('section.band', {},
+      h('h2.hed.hed-m', {}, 'The arithmetic'),
       h('div.cols2', {},
         h('div.prose', {},
           h('p', {}, 'For an ancestry group ', h('i', {}, 'p'), ', add the allele frequencies of every variant in the gene that ClinVar calls pathogenic or likely pathogenic with at least one review star:'),
@@ -48,22 +48,22 @@ export default async function method({ root, panels }) {
           h('p', {}, 'An affected newborn has two disease alleles, one from each parent. If they are independent draws from the same pool:'),
           h('pre.formula', {}, 'P(at least one seen) = 1 − (1 − d)²\nP(both seen)         = d²')),
         h('div.prose', {},
-          h('h3', {}, 'Choosing a panel'),
+          h('h3.hed.hed-s', {}, 'Choosing a panel'),
           h('p', {}, 'Commonest-first adds the variant with the highest mean frequency across groups — the way panels have historically grown.'),
           h('p', {}, 'Equity-first is a greedy maximin search: at each step it adds the variant that leaves the worst-served group highest, ',
             'breaking ties by the sum of log detection rates (proportional fairness), then by total detection. ',
             'Two rounds of swap improvement follow, each testing every panel member against every variant not on the panel.'),
           h('p', {}, 'Both run in the browser in well under a second for a gene with 458 variants, so the curves you see are recomputed from scratch, not stored.'),
-          h('h3', {}, 'What is excluded'),
+          h('h3.hed.hed-s', {}, 'What is excluded'),
           h('p', {}, 'Tract-length variants such as the CFTR poly-T 5T allele and the adjacent TG tract are never counted as disease alleles on their own. ',
             'Variants of varying clinical consequence are excluded by default and can be switched on. Those decisions change the totals, which is why the switch is visible.')))),
 
-    h('div.block', {},
-      h('h2', {}, 'Does it agree with reality?'),
-      h('p.lead', {}, 'The model never sees patient data. An independent study genotyped 46,729 people with cystic fibrosis in the ',
+    h('section.band', {},
+      h('h2.hed.hed-m', {}, 'Does it agree with reality?'),
+      h('p.standfirst', {}, 'The model never sees patient data. An independent study genotyped 46,729 people with cystic fibrosis in the ',
         'CF Foundation Patient Registry and reported what each panel detected, by race and ethnicity. ',
         'Spotcheck predicts those numbers from population allele frequencies alone.'),
-      h('div.stats4', {},
+      h('div.stats', {},
         stat(`${(100 * mae).toFixed(1)} pts`, 'mean absolute error across 16 published figures'),
         stat(`${within}/16`, 'predictions within 10 points of the registry'),
         stat('46,729', 'people with CF in the study being predicted', { sub: 'McGarry et al. 2023' }),
@@ -73,7 +73,7 @@ export default async function method({ root, panels }) {
         rows.map((r) => [r.name, REGISTRY_LABEL[r.pop], popLabel(r.pop), pct(r.p1, 1), pct(r.o1, 1), pct(r.p2, 1), pct(r.o2, 1)]),
         { caption: 'Show all sixteen comparisons' }),
       h('div.prose', { style: { marginTop: '1.5rem' } },
-        h('h3', {}, 'What the disagreements show'),
+        h('h3.hed.hed-s', {}, 'What the disagreements show'),
         h('p', {}, 'The registry category “Asian, non-Hispanic” is predicted well by the South Asian ancestry group ',
           `(${pct(rows.find((r) => r.name === 'ACMG-23' && r.pop === 'sas').p1, 0)} against an observed ${pct(OBSERVED['ACMG-23'].sas[0], 0)}) `,
           'and badly by the East Asian group, where the model gives about 11%. ',
@@ -82,8 +82,8 @@ export default async function method({ root, panels }) {
           'A registry only contains people who were diagnosed, and people whose variants are not on any panel are harder to diagnose, ',
           'so the published detection rates are, if anything, optimistic; the authors say so themselves.'))),
 
-    h('div.block', {},
-      h('h2', {}, 'Limits'),
+    h('section.band', {},
+      h('h2.hed.hed-m', {}, 'Limits'),
       h('div.cols2', {},
         h('ol.refs.prose', {},
           h('li', {}, h('b', {}, 'Population frequencies are not patient frequencies.'), ' gnomAD is a population reference, not a disease cohort. ',
@@ -100,8 +100,8 @@ export default async function method({ root, panels }) {
             'and a programme might reasonably weight by how many babies of each ancestry it actually screens — which is what the births page does.'),
           h('li', {}, h('b', {}, 'Eight genes.'), ' The method is general, but only these eight are bundled.')))),
 
-    h('div.block', {},
-      h('h2', {}, 'Data and licences'),
+    h('section.band', {},
+      h('h2.hed.hed-m', {}, 'Data and licences'),
       h('ul.refs', {},
         h('li', {}, h('b', {}, 'gnomAD v4.1.0'), ' joint exome and genome allele counts for eight genes, retrieved through the public gnomAD GraphQL API in December 2026. ',
           'gnomAD data are released for free use with no restrictions on re-use; the summary counts used here are redistributed in ', h('code', {}, 'app/public/data'), '.'),
@@ -152,20 +152,20 @@ export default async function method({ root, panels }) {
     };
     for (let i = 0; i <= 5; i++) {
       const v = i / 5;
-      el('line', { x1: x(v), x2: x(v), y1: m.t - 6, y2: H - m.b, stroke: 'rgba(233,238,242,0.08)' });
+      el('line', { x1: x(v), x2: x(v), y1: m.t - 6, y2: H - m.b, stroke: 'rgba(29,32,48,0.14)' });
       el('text', { x: x(v), y: m.t - 12, 'text-anchor': 'middle', class: 'axis' }, `${Math.round(v * 100)}%`);
     }
     rows.forEach((r, i) => {
       const y = m.t + 14 + i * 34;
       el('text', { x: 0, y: y + 4, class: 'axis strong' }, `${r.name} · ${REGISTRY_LABEL[r.pop]}`);
-      el('line', { x1: x(Math.min(r.p1, r.o1)), x2: x(Math.max(r.p1, r.o1)), y1: y, y2: y, stroke: 'rgba(233,238,242,0.3)', 'stroke-width': 2 });
-      el('circle', { cx: x(r.o1), cy: y, r: 5.5, fill: '#e9eef2' });
-      el('circle', { cx: x(r.p1), cy: y, r: 5.5, fill: '#f2b544' });
+      el('line', { x1: x(Math.min(r.p1, r.o1)), x2: x(Math.max(r.p1, r.o1)), y1: y, y2: y, stroke: 'rgba(29,32,48,0.35)', 'stroke-width': 2 });
+      el('circle', { cx: x(r.o1), cy: y, r: 5.5, fill: '#1d2030' });
+      el('circle', { cx: x(r.p1), cy: y, r: 5.5, fill: '#c0392b' });
       el('text', { x: W - m.r + 8, y: y + 4, class: 'axis' }, `${(100 * Math.abs(r.p1 - r.o1)).toFixed(0)} pts`);
     });
     return h('div', {}, svg, h('p.meta.strip-legend', {},
       h('span', {}, h('i.dot.found'), 'Spotcheck prediction from allele frequencies'),
-      h('span', {}, h('i.dot', { style: { background: '#e9eef2' } }), 'observed in the CF Foundation registry'),
+      h('span', {}, h('i.dot', { style: { background: '#1d2030' } }), 'observed in the CF Foundation registry'),
       h('span.faint', {}, 'detection of at least one variant in people with CF')));
   }
 

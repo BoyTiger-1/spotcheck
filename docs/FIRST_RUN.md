@@ -33,6 +33,15 @@ found that way, by the person building it. **No external user testing was done.*
 | 12 | Eight ancestry columns of rings were unreadable at 390 px. | The field shows the four largest groups on a narrow screen and says so; the full table of numbers is below it. |
 | 13 | Ancestry labels ran into each other at the top of the field. | Labels are trimmed to the width of their block before they are drawn. |
 
+## Found on the second pass
+
+| # | Hesitation | Fix |
+|---|---|---|
+| 14 | Opening the births column straight from the front page showed 0% detection for every group, because nothing had been put on the panel desk yet. | The page falls back to the published panel, says which one it is using, and links to the desk. |
+| 15 | Clicking a variant row by mistake meant hunting for it in a 160-row table to undo it. | The panel desk keeps a history: an **Undo** button next to Save, and ⌘Z / Ctrl-Z. |
+| 16 | The briefing showed a bare "−1.3" when the fairer panel was worse on total yield. | The figure is now printed as a positive number with the direction in the label, and a paragraph states the trade-off in words. |
+| 17 | The reference desk drew eight bars where one was 25 times the others, which wasted the figure and buried the point. | It is now a single stacked bar: the European block takes three-quarters of the width, and the small groups are called out underneath with leader lines. |
+
 ## Still true after the fixes
 
 - On a phone the front-page picture sits below the headline, the two figures and the

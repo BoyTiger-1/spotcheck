@@ -127,3 +127,9 @@ ol.refs li, ul.refs li { margin-bottom: .7em; }
 @keyframes press { from { background-position: 150% 0; } to { background-position: -90% 0; } }
 .stamp { font-family: var(--label); font-size: 14.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--red-ink);
   border: 1.5px solid var(--red); display: inline-block; padding: 2px 8px; transform: rotate(-1.2deg); }
+
+/* nothing may push the page sideways on a phone */
+.tab, .tab-pages, .workgrid > *, .cmp > *, .scroller { min-width: 0; max-width: 100%; }
+@media (max-width: 560px) {
+  th + th, td + td { padding-left: 9px; }
+}

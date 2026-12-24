@@ -3,7 +3,9 @@ import { art, jump } from '../paper.js';
 import { loadGene } from '../data.js';
 import { SpotField } from '../spots.js';
 import { state, setPanel, useGene, note } from '../state.js';
-import { detection, buildPanel, outcomes, MAIN_POPS, poolVariants } from '../model.js';
+import { detection, buildPanel, outcomes, births, normaliseMix, MAIN_POPS, poolVariants } from '../model.js';
+import { flock } from '../flock.js';
+import { num } from '../ui.js';
 
 const GENE_ORDER = ['CFTR', 'HBB', 'PAH', 'GJB2', 'ACADM', 'GALT', 'ATP7B', 'BTD'];
 
@@ -19,7 +21,11 @@ export default async function front({ root, panels, index }) {
   const figures = h('div.figures');
   const verdict = h('p.verdict');
   const controlNote = h('p.meta');
+  const flight = h('div.hero-flight');
+  const babyLine = h('p.hero-babies');
+  const flightCap = h('p.hero-cap');
   let field = null;
+  const perYear = state.programme.births || 50000;
 
   const presets = () => panels.presets[gene.gene] || [];
   const presetOf = (id) => presets().find((p) => p.id === id);
@@ -45,6 +51,26 @@ export default async function front({ root, panels, index }) {
       h('div.figures-vs', {}, 'against'),
       bigFig(pct(worst.v, 1), `found in ${popLabel(worst.p)} genomes`, 'bad'));
 
+    // Babies first: the same panel, counted as children in a real birth cohort.
+    const w = normaliseMix(state.mix);
+    const b = births(gene, panel, w, opt());
+    const scale = perYear / 1e5;
+    const decade = (x) => x * scale * 10;
+    const bRows = b.rows.filter((r) => r.weight > 0).sort((a, b2) => b2.affected - a.affected);
+    babyLine.replaceChildren(
+      h('b', {}, `${num(decade(b.per100k), 0)} babies`),
+      ` will be born with ${gene.disease.toLowerCase()} in the next ten years in a programme of ${num(perYear)} births a year — and `,
+      h('b.bad', {}, `${num(decade(b.missed100k), 1)} of them`),
+      ' will have a screen that finds nothing.');
+    flight.replaceChildren(flock({
+      rows: bRows.map((r) => ({ pop: r.pop, affected: decade(r.affected), missed: decade(r.missed) })),
+      total: decade(b.per100k), missed: decade(b.missed100k), unit: 'over ten years', bare: true, cap: 56
+    }));
+    flightCap.replaceChildren(
+      h('b', {}, 'The flight. '),
+      `One stork for the babies expected over ten years in each ancestry group, under ${panelName()}. A stork flying empty is a baby whose screen comes back with nothing found.`);
+    reprint();
+
     const o = outcomes(worst.v);
     verdict.replaceChildren(
       h('b', {}, `${pct(1 - o.atLeastOne, 0)} `),
@@ -69,6 +95,17 @@ export default async function front({ root, panels, index }) {
   const panelName = () => (mode === 'published' ? presetOf(presetId)?.name || 'a published panel'
     : mode === 'equity' ? `${size} variants chosen for the worst-served group`
     : mode === 'common' ? `${size} commonest variants` : 'your own panel');
+
+  /** The page visibly re-prints when the panel changes. */
+  function reprint() {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    for (const el of [flight, figures]) {
+      const box = el.closest?.('.reprintable') || el;
+      box.classList.remove('reprinting');
+      void box.offsetWidth;
+      box.classList.add('reprinting');
+    }
+  }
 
   function bigFig(v, label, tone) {
     return h('div.bigfig', {}, h('b', { 'data-tone': tone }, v), h('span', {}, label));
@@ -122,19 +159,25 @@ export default async function front({ root, panels, index }) {
 
   // ---- page ---------------------------------------------------------------
   root.append(h('div.front', {},
-    h('div.lead', {},
-      h('div.lead-left', {},
-        h('p.kicker', {}, 'Lead story'),
+    h('section.hero', { style: { '--sky': `url(${art('sky')})` } },
+      h('div.hero-plate', {},
+        h('p.kicker', {}, `Special edition · ${gene.disease}`),
         h('h1.hed.hed-xl', {}, 'Every panel has a blind spot.'),
-        h('p.standfirst', {}, 'Newborn and carrier screening mostly test a fixed list of DNA variants. ',
-          'The lists were drawn up where the data was, and the data was mostly European. ',
-          'This page measures what one of those lists can actually see, ancestry group by ancestry group.'),
-        h('p.byline', {}, 'Computed in your browser from gnomAD v4.1.0 and ClinVar · nothing is uploaded'),
-        h('div.lead-figs', {}, figures),
-        verdict,
+        h('p.standfirst', {}, 'Screening tests a fixed list of DNA variants. The lists were drawn up where the data was, and the data was mostly European. This paper counts who that leaves out — babies first, percentages second.'),
+        babyLine,
         h('div.btnrow', { style: { marginTop: '14px' } },
           h('a.btn.btn-red.btn-lg', { href: '#/start' }, 'Set up my programme'),
-          h('a.btn.btn-lg', { href: '#/lab' }, 'Open the panel desk'))),
+          h('a.btn.btn-lg', { href: '#/births' }, 'Count the babies')),
+        h('p.meta', { style: { marginTop: '10px' } }, 'Or go straight to ', jump('the panel desk', '#/lab'), '.')),
+      h('figure.hero-fig.reprintable', {}, h('p.stamp.hero-stamp', {}, 'Re-printed when you change the panel'), flight, flightCap)),
+    h('div.lead', {},
+      h('div.lead-left', {},
+        h('p.kicker', {}, 'The instrument'),
+        h('h2.hed.hed-l', {}, 'What this list can actually see.'),
+        h('p.standfirst', {}, 'Every ring on the right is one disease-causing allele, placed as often as it really occurs in that ancestry group. Change the panel and the page re-prints.'),
+        h('div.lead-figs.reprintable', {}, figures),
+        verdict,
+        h('p.byline', {}, 'Computed in your browser from gnomAD v4.1.0 and ClinVar · nothing is uploaded')),
       h('figure.lead-fig', {},
         h('div.spotwrap', {}, canvas, h('div.spot-tip', { id: 'spot-tip', hidden: true })),
         caption, hoverLine),

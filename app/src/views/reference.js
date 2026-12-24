@@ -52,16 +52,35 @@ export default async function reference({ root, panels, index }) {
           h('figcaption', {}, 'ClinVar is a public archive of submitted interpretations, not a verdict. Review stars record how much agreement a classification has behind it; this tool uses one star as its floor.'))))));
 }
 
+/** The database as one bar: the European block is the finding. */
 function chromosomeBar(rows, total) {
-  const W = 920, barH = 26, H = rows.length * (barH + 8) + 26;
-  const max = rows[0].an;
-  const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, class: 'chart', role: 'img', 'aria-label': 'Chromosomes sampled per ancestry group in gnomAD' });
+  const W = 1000, barY = 34, barH = 140, labelY = barY + barH + 46, H = labelY + 16;
+  const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, class: 'chart', role: 'img',
+    'aria-label': `Share of sampled chromosomes by ancestry group: ${rows.map((r) => `${popShort(r.p)} ${(100 * r.share).toFixed(1)}%`).join(', ')}` });
+  const seg = [];
+  let x = 0;
   rows.forEach((r, i) => {
-    const y = i * (barH + 8) + 8;
-    const w = Math.max(2, (r.an / max) * (W - 190));
-    svg.append(s('text', { x: 0, y: y + barH * 0.72, class: 'axis strong' }, popShort(r.p)));
-    svg.append(s('rect', { x: 118, y, width: w, height: barH, fill: i === 0 ? '#1d2030' : 'rgba(29,32,48,.68)' }));
-    svg.append(s('text', { x: 118 + w + 8, y: y + barH * 0.72, class: 'axis' }, `${Math.round(r.an).toLocaleString('en-US')}  ·  ${(100 * r.share).toFixed(1)}%`));
+    const w = Math.max(1.5, r.share * W);
+    seg.push({ r, x, w, i });
+    x += w;
   });
+  const smalls = seg.filter((g) => g.w <= 96);
+  const slot = W / Math.max(1, smalls.length);
+  smalls.forEach((g, j) => {
+    const sx = (j + 0.5) * slot;
+    svg.append(s('path', { d: `M${g.x + g.w / 2},${barY + barH} L${g.x + g.w / 2},${barY + barH + 16} L${sx},${labelY - 22} L${sx},${labelY - 13}`,
+      fill: 'none', stroke: 'rgba(29,32,48,.35)' }));
+    svg.append(s('text', { x: sx, y: labelY, 'text-anchor': 'middle', class: 'axis strong' }, popShort(g.r.p)));
+    svg.append(s('text', { x: sx, y: labelY + 15, 'text-anchor': 'middle', class: 'axis' }, `${(100 * g.r.share).toFixed(1)}%`));
+  });
+  seg.forEach((g) => {
+    svg.append(s('rect', { x: g.x, y: barY, width: Math.max(0.8, g.w - 1.5), height: barH,
+      fill: g.i === 0 ? '#1d2030' : g.i % 2 ? 'rgba(29,32,48,.55)' : 'rgba(192,57,43,.78)' }));
+    if (g.w > 96) {
+      svg.append(s('text', { x: g.x + 14, y: barY + 40, class: 'axis strong', style: 'fill:#f1e9db' }, popShort(g.r.p)));
+      svg.append(s('text', { x: g.x + 14, y: barY + 62, class: 'axis', style: 'fill:rgba(241,233,219,.82)' }, `${(100 * g.r.share).toFixed(1)}% of the database`));
+    }
+  });
+  svg.append(s('text', { x: 0, y: 18, class: 'axis strong' }, `${Math.round(total).toLocaleString('en-US')} chromosomes, averaged over the eight bundled genes`));
   return svg;
 }

@@ -14,6 +14,24 @@ export default async function lab({ root, panels, index, params }) {
   if (params.get('p')) { if (applyShared(params, gene)) toast('Panel loaded from a shared link'); }
   const opt = () => ({ ...state.opt, pops: state.opt.pops?.length ? state.opt.pops : MAIN_POPS });
   let mode = 'allele';
+  const history = [];
+  const undoBtn = h('button.btn.btn-ghost', { type: 'button', disabled: true, title: 'Undo the last change (⌘Z)',
+    onclick: () => undo() }, 'Undo');
+  const remember = () => { history.push([...state.panel]); if (history.length > 40) history.shift(); undoBtn.disabled = false; };
+  const undo = () => {
+    const prev = history.pop();
+    if (!prev) return;
+    setPanel(prev);
+    undoBtn.disabled = !history.length;
+    toast('Undone');
+    paint();
+  };
+  const onKey = (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && !/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName || '')) {
+      e.preventDefault();
+      undo();
+    }
+  };
   let search = '';
   let sortBy = 'worst';
 
@@ -26,6 +44,7 @@ export default async function lab({ root, panels, index, params }) {
   let field = null;
 
   const preset = (p) => {
+    remember();
     setPanel(p.variants.filter((c) => gene.variants.some((v) => v.c === c)));
     note(`Loaded ${p.name} in ${gene.gene}`, '#/lab');
     paint();
@@ -55,7 +74,7 @@ export default async function lab({ root, panels, index, params }) {
     nextBox.replaceChildren(
       h('p.meta', {}, `Worst served right now: ${popLabel(nb.worst)}. These six variants would lift that group most.`),
       ...nb.rows.map(({ v, gainWorst }) => h('button.varrow', { type: 'button', 'data-on': panel.includes(v.c) ? '' : null,
-        onclick: () => { togglePanelVariant(v.c); note(`Added ${v.c} to the ${gene.gene} panel`, '#/lab'); paint(); } },
+        onclick: () => { remember(); togglePanelVariant(v.c); note(`Added ${v.c} to the ${gene.gene} panel`, '#/lab'); paint(); } },
         h('span.tick', {}, panel.includes(v.c) ? '✓' : ''),
         h('span.name', {}, v.c, h('span.sub', {}, v.p || v.cons || '')),
         h('span.freq', {}, `+${(100 * gainWorst).toFixed(1)} pts`),
@@ -68,7 +87,7 @@ export default async function lab({ root, panels, index, params }) {
       .slice(0, 160);
     listBox.replaceChildren(...varRows.map(({ v, af, worstAf }) => h('button.varrow', { type: 'button', 'data-on': panel.includes(v.c) ? '' : null,
       'aria-pressed': panel.includes(v.c) ? 'true' : 'false',
-      onclick: () => { togglePanelVariant(v.c); paint(); } },
+      onclick: () => { remember(); togglePanelVariant(v.c); paint(); } },
       h('span.tick', {}, panel.includes(v.c) ? '✓' : ''),
       h('span.name', {}, v.c, h('span.sub', {}, [v.p, v.sig, v.fl === 'vvcc' ? 'varying consequence' : null].filter(Boolean).join(' · '))),
       h('span.freq', {}, af ? `${(100 * af).toFixed(3)}%` : '—'),
@@ -78,7 +97,7 @@ export default async function lab({ root, panels, index, params }) {
       ? h('div', {}, panel.map((c) => {
         const v = gene.variants.find((x) => x.c === c);
         return h('div.slat', {}, h('b', {}, c, v?.p ? h('span.meta', {}, ` ${v.p}`) : null),
-          h('button.btn.btn-ghost', { type: 'button', style: { fontSize: '10px', padding: '.3em .5em' }, onclick: () => { togglePanelVariant(c); paint(); } }, 'Drop'));
+          h('button.btn.btn-ghost', { type: 'button', style: { fontSize: '10px', padding: '.3em .5em' }, onclick: () => { remember(); togglePanelVariant(c); paint(); } }, 'Drop'));
       }))
       : h('div.empty', {}, h('h3', {}, 'No variants yet'), h('p.meta', {}, 'Load a published panel above, or click rows in the table to add them.')));
 
@@ -154,7 +173,8 @@ export default async function lab({ root, panels, index, params }) {
               rows.push('', ['detection', ...opt().pops].join(','), ['share_of_pool', ...opt().pops.map((p) => (d[p] ?? 0).toFixed(4))].join(','));
               download(`spotcheck-${gene.gene}-${state.panel.length}.csv`, rows.join('\n'));
             } }, 'CSV'),
-            h('button.btn.btn-ghost', { type: 'button', onclick: () => { setPanel([]); paint(); } }, 'Clear')),
+            undoBtn,
+            h('button.btn.btn-ghost', { type: 'button', onclick: () => { remember(); setPanel([]); paint(); } }, 'Clear')),
           h('p.meta', { style: { marginTop: '10px' } }, 'Saved in this browser only. Nothing leaves the page.')),
 
         h('div.boxout', { style: { marginTop: '18px' } },
@@ -179,6 +199,7 @@ export default async function lab({ root, panels, index, params }) {
   paint();
   const onResize = () => field.resize();
   addEventListener('resize', onResize);
+  addEventListener('keydown', onKey);
   requestAnimationFrame(onResize);
-  return () => { removeEventListener('resize', onResize); field.destroy(); };
+  return () => { removeEventListener('resize', onResize); removeEventListener('keydown', onKey); field.destroy(); };
 }

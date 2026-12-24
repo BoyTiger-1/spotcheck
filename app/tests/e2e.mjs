@@ -75,6 +75,20 @@ test('the panel desk starts loaded and a click changes the panel', async () => {
   assert.notEqual(before, after);
 });
 
+test('undo puts a dropped variant back', async () => {
+  await go('lab');
+  await page.waitForSelector('.varlist .varrow');
+  const before = Number((await page.textContent('.stats .stat-v')).trim());
+  await page.click('.varlist .varrow >> nth=1');
+  await page.waitForTimeout(250);
+  const mid = Number((await page.textContent('.stats .stat-v')).trim());
+  assert.notEqual(mid, before);
+  await page.click('.boxout >> text=Undo');
+  await page.waitForTimeout(250);
+  const after = Number((await page.textContent('.stats .stat-v')).trim());
+  assert.equal(after, before);
+});
+
 test('saving a panel puts it in back issues and pins it for comparison', async () => {
   await go('lab');
   page.once('dialog', (d) => d.accept('Test panel'));

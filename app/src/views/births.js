@@ -1,7 +1,7 @@
 import { h, pct, popLabel, popShort, num, tableView, download, toast } from '../ui.js';
 import { head, band, art } from '../paper.js';
 import { loadGene } from '../data.js';
-import { state, update, note, setProgramme } from '../state.js';
+import { state, update, note, setProgramme, setPanel } from '../state.js';
 import { births, normaliseMix, detection, buildPanel, epidemiology, outcomes, MAIN_POPS } from '../model.js';
 
 const PRESETS = [
@@ -14,6 +14,15 @@ const PRESETS = [
 export default async function birthsView({ root, panels, index }) {
   const gene = await loadGene(state.gene);
   const opt = { ...state.opt, pops: state.opt.pops?.length ? state.opt.pops : MAIN_POPS };
+  // Arriving here first, with nothing on the desk, should still show real arithmetic.
+  let usingDefault = false;
+  if (!state.panel.length) {
+    const start = (panels.presets[gene.gene] || []).slice(-1)[0];
+    if (start) {
+      setPanel(start.variants.filter((c) => gene.variants.some((v) => v.c === c)), gene.gene);
+      usingDefault = start.name;
+    }
+  }
   let perYear = state.programme.births || 50000;
   const mixBox = h('div.mixgrid');
   const out = h('div');
@@ -28,6 +37,9 @@ export default async function birthsView({ root, panels, index }) {
     const rows = bNow.rows.filter((r) => r.weight > 0).sort((a, b) => b.affected - a.affected);
 
     out.replaceChildren(
+      usingDefault ? h('p.meta', { style: { marginBottom: '12px' } },
+        `Nothing was on the panel desk, so this page is using ${usingDefault}. `,
+        h('a.jump', { href: '#/lab' }, 'Change the panel')) : null,
       h('div.stats', {},
         stat(num(bNow.per100k, 1), 'affected births per 100,000 in this mix'),
         stat(num(bNow.per100k * scale, 1), `babies a year with ${gene.disease.toLowerCase()} in ${num(perYear)} births`),

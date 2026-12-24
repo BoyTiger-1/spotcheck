@@ -32,7 +32,7 @@ export default async function method({ root, panels }) {
 
   root.append(h('div.page', {},
     head({ kicker: 'Method & limits', title: 'The arithmetic, the check, and what it cannot tell you.',
-      stand: 'Everything in Spotcheck comes out of two public datasets and about forty lines of arithmetic in src/model.js. Nothing is simulated and nothing is fitted to the result.',
+      stand: 'Everything in Spotcheck comes out of two public datasets and about forty lines of arithmetic. Nothing is simulated and nothing is fitted to the result.',
       cut: 'loupe' }),
 
     h('section.band', {},
@@ -134,6 +134,11 @@ export default async function method({ root, panels }) {
         h('li', {}, 'Kraft SA, Duenas D, Wilfond BS, Goddard KAB. The evolving landscape of expanded carrier screening: challenges and opportunities. ',
           h('i', {}, 'Genetics in Medicine'), ' 2019;21(4):790–797. ',
           h('a', { href: 'https://doi.org/10.1038/s41436-018-0273-4', target: '_blank', rel: 'noopener' }, 'doi:10.1038/s41436-018-0273-4'))))));
+
+  // The validation is the strongest thing on this page, so it leads it.
+  const page = root.querySelector('.page');
+  const bands = page.querySelectorAll('section.band');
+  if (bands.length > 1) page.insertBefore(bands[1], bands[0]);
 
   function dumbbell(rows) {
     const W = 920, H = 60 + rows.length * 34, m = { l: 230, r: 60, t: 28, b: 20 };

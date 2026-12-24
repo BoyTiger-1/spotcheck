@@ -55,7 +55,8 @@ async function render(main) {
     const [{ default: view }, panels, index] = await Promise.all([views[key](), loadPanels(), loadIndex()]);
     const root = h('div');
     main.replaceChildren(root);
-    teardown = (await view({ root, panels, index, params, go })) || null;
+    const result = await view({ root, panels, index, params, go });
+    teardown = typeof result === 'function' ? result : null;
     if (!params.get('keep')) window.scrollTo({ top: 0, behavior: 'instant' });
   } catch (err) {
     console.error(err);

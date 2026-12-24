@@ -1,7 +1,8 @@
 // The instrument that runs through every page of Spotcheck.
-// A field of dried blood spots. Each spot is one disease allele, placed in
-// proportion to how often that allele really occurs in that ancestry group
-// (gnomAD v4.1.0). A spot is lit when the current panel would find it.
+// The field of alleles, printed like a newspaper halftone. Each ring is one
+// disease allele, placed in proportion to how often that allele really occurs in
+// that ancestry group (gnomAD v4.1.0). A ring is struck in red ink when the
+// current panel would find it.
 
 import { POPS, poolVariants } from './model.js';
 

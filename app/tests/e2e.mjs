@@ -174,6 +174,19 @@ test('reference and method pages carry their figures', async () => {
   assert.match(mae, /pts/);
 });
 
+test('every section can be reached from every other, in one session', async () => {
+  await fresh();
+  const routes = ['', 'method', 'start', 'compare', 'lab', 'reference', 'births', 'edition', 'archive', 'design', 'yours', ''];
+  let last = '';
+  for (const r of routes) {
+    await go(r);
+    const head = (await page.textContent('main h1')).trim();
+    assert.ok(head.length > 5, `no headline on /${r}`);
+    assert.notEqual(head, last, `/${r} still shows the previous section`);
+    last = head;
+  }
+});
+
 test('a share link reopens the same panel', async () => {
   await fresh();
   await go('lab?g=CFTR&p=CFTR:0.1.2&v=0');

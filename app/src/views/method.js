@@ -32,7 +32,7 @@ export default async function method({ root, panels }) {
 
   root.append(h('div.page', {},
     head({ kicker: 'Method & limits', title: 'The arithmetic, the check, and what it cannot tell you.',
-      stand: 'Everything in Spotcheck comes out of two public datasets and about forty lines of arithmetic. Nothing is simulated and nothing is fitted to the result.',
+      stand: 'Everything in Spotcheck comes out of two public datasets and about forty lines of arithmetic in src/model.js. Nothing is simulated and nothing is fitted to the result.',
       cut: 'loupe' }),
 
     h('section.band', {},
@@ -53,7 +53,7 @@ export default async function method({ root, panels }) {
           h('p', {}, 'Equity-first is a greedy maximin search: at each step it adds the variant that leaves the worst-served group highest, ',
             'breaking ties by the sum of log detection rates (proportional fairness), then by total detection. ',
             'Two rounds of swap improvement follow, each testing every panel member against every variant not on the panel.'),
-          h('p', {}, 'Both run in the browser in well under a second for a gene with 458 variants, so the curves you see are recomputed from scratch, not stored.'),
+          h('p', {}, 'Both run in the browser in well under a second for CFTR’s 449 modelled variants (about 0.1 s for both 80-variant frontiers), so the curves you see are recomputed from scratch, not stored.'),
           h('h3.hed.hed-s', {}, 'What is excluded'),
           h('p', {}, 'Tract-length variants such as the CFTR poly-T 5T allele and the adjacent TG tract are never counted as disease alleles on their own. ',
             'Variants of varying clinical consequence are excluded by default and can be switched on. Those decisions change the totals, which is why the switch is visible.')))),
@@ -169,5 +169,4 @@ export default async function method({ root, panels }) {
       h('span.faint', {}, 'detection of at least one variant in people with CF')));
   }
 
-  return {};
 }

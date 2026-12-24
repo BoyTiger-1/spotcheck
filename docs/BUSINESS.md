@@ -60,7 +60,7 @@ sharing a link the normal way a counsellor explains the problem to a colleague. 
 3. **Sequencing may overtake panels.** Several programmes are moving to reflex
    sequencing, which changes the question from "which variants" to "when do you stop
    testing". The method generalises, but the product framing would have to change.
-4. **No moat.** The arithmetic is forty lines. What is defensible is the curation, the
+4. **No moat.** The core arithmetic is a few dozen lines. What is defensible is the curation, the
    validation and the interface — which is to say, it competes on care, not on secrecy.
 5. **Institutional buyers are slow.** A free site with no account is easy to adopt and
    hard to monetise; the gap between use and revenue could be years. **(guess)**

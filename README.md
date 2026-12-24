@@ -186,7 +186,7 @@ in a population sample) alongside 4,970 variants of uncertain significance.
 ```sh
 cd app
 npm test     # 15 unit tests of the model (node --test, no browser)
-npm run e2e  # 15 browser tests of the real flows against a running server
+npm run e2e  # 18 browser tests of the real flows against a running server
 npm run shots # rewrites docs/*.png
 ```
 

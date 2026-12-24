@@ -127,7 +127,7 @@ the result into hatch lines that swell where the tone is dark and cross-hatch in
 deepest shade, then prints them to WebP. There is no stock art and no generated imagery
 in the project.
 
-Fifteen unit tests pin the arithmetic (including a hand-checkable toy gene) and seventeen
+Fifteen unit tests pin the arithmetic (including a hand-checkable toy gene) and eighteen
 Playwright tests drive the real flows in a headless browser: the budget slider lifting
 the worst-served group, switching disease, walking the three questions through to a
 briefing, clicking a variant row, saving a panel and finding it in saved work, adopting

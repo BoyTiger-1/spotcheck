@@ -225,6 +225,21 @@ test('keyboard reaches the controls and skip link', async () => {
   assert.ok(focusable > 10, `expected a workable number of controls, got ${focusable}`);
 });
 
+test('the front-page flight counts babies and re-prints when the panel changes', async () => {
+  await fresh();
+  await page.reload({ waitUntil: 'networkidle' }); // start the paper from its defaults
+  await go('');
+  await page.waitForSelector('.hero .stork');
+  const storks = await page.$$eval('.hero .stork', (n) => n.length);
+  assert.ok(storks > 10, `expected a flock on the front page, got ${storks}`);
+  const read = async () => Number((await page.textContent('.hero-babies')).match(/and ([\d.]+) of them/)[1]);
+  const before = await read();
+  await page.click('text=The same number, chosen for everyone');
+  await page.waitForTimeout(700);
+  const after = await read();
+  assert.notEqual(after, before, `changing the panel should re-print the babies line (${before} then ${after})`);
+});
+
 let pass = 0;
 for (const [name, fn] of tests) {
   try { await fn(); console.log(`ok   ${name}`); pass++; }

@@ -178,7 +178,7 @@ body:not([data-route='front']) .masthead-cut { width: clamp(42px, 4vw, 64px); }
 body:not([data-route='front']) .masthead-cut.l { grid-column: 1; grid-row: 1; }
 body:not([data-route='front']) .masthead-cut.r { grid-column: 4; grid-row: 1; }
 body:not([data-route='front']) .masthead-strap { display: none; }
-body:not([data-route='front']) .masthead-top { font-size: 13px; }
+body:not([data-route='front']) .masthead-top { font-size: 13.5px; }
 body:not([data-route='front']) .page-head { padding: 12px 0 10px; }
 
 /* ---------- the section flag: which part of the paper you are in ---------- */
@@ -373,7 +373,7 @@ text.axis.strong { fill: var(--ink); }
 }
 @media (max-width: 560px) {
   body { font-size: 17px; }
-  .masthead-top { flex-direction: column; align-items: center; gap: 2px; text-align: center; font-size: 12.5px; }
+  .masthead-top { flex-direction: column; align-items: center; gap: 2px; text-align: center; font-size: 13.5px; }
   .masthead-top span:nth-child(2) { order: 3; }
   .detrow { grid-template-columns: 86px 1fr 46px; gap: 7px; }
   .masthead-cut { display: none; }

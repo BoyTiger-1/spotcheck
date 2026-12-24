@@ -26,8 +26,8 @@
 .spotfield { display: block; width: 100%; height: clamp(420px, 70vh, 760px); touch-action: pan-y; }
 .spot-tip {
   position: absolute; transform: translate(-50%, -168%); pointer-events: none;
-  background: var(--ink); color: var(--paper); font-family: var(--mono); font-size: 12px;
-  padding: 4px 7px; white-space: nowrap;
+  background: var(--ink); color: var(--paper); font-family: var(--mono); font-size: 13.5px;
+  padding: 4px 8px; white-space: nowrap;
 }
 .hoverline { min-height: 2.6em; margin-top: 6px; }
 .hoverline b { color: var(--ink); }

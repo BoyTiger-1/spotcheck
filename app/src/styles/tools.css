@@ -14,7 +14,7 @@
 .varrow:hover { background: rgba(255, 255, 255, .5); }
 .varrow .tick { width: 18px; height: 18px; border: 1px solid var(--ink); display: grid; place-items: center; font-size: 12px; }
 .varrow[data-on] .tick { background: var(--red); border-color: var(--red); color: #fff; }
-.varrow .name { font-family: var(--mono); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.varrow .name { font-family: var(--mono); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .varrow .sub { display: block; font-family: var(--text); font-size: .95rem; color: var(--ink-50); white-space: normal; }
 .varrow .freq { font-family: var(--label); font-size: 15px; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
 .varlist { max-height: 540px; overflow-y: auto; padding-right: 6px; }
@@ -64,9 +64,9 @@
   a[href^='#'] { text-decoration: none; }
 }
 .saved-row { display: grid; grid-template-columns: minmax(0, 1fr) 140px auto; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--rule-soft); }
-.saved-row .btnrow .btn { font-size: 10px; padding: .45em .6em; }
+.saved-row .btnrow .btn { font-size: 14px; padding: .4em .7em; }
 @media (max-width: 760px) { .saved-row { grid-template-columns: minmax(0, 1fr); } }
-pre.formula { font-family: var(--mono); font-size: 12.5px; line-height: 1.7; background: var(--paper-2); border-left: 3px solid var(--red); padding: 10px 12px; overflow-x: auto; }
+pre.formula { font-family: var(--mono); font-size: 14px; line-height: 1.7; background: var(--paper-2); border-left: 3px solid var(--red); padding: 10px 12px; overflow-x: auto; }
 ol.refs, ul.refs { font-size: 1rem; line-height: 1.5; padding-left: 1.2em; }
 ol.refs li, ul.refs li { margin-bottom: .7em; }
 .faint { opacity: .7; }

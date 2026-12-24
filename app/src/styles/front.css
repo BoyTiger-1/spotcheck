@@ -85,24 +85,24 @@
   .teaser:nth-child(3n+1) { padding-left: 0; }
 }
 @media (max-width: 860px) {
-  .lead { grid-template-columns: 1fr; }
+  .lead { grid-template-columns: minmax(0, 1fr); }
   .lead-fig { position: static; }
   .lead-left, .lead-right, .lead-fig { grid-column: 1; grid-row: auto; }
   .lead-fig { border-left: 0; padding-left: 0; border-top: 1px solid var(--rule); margin-top: 18px; padding-top: 16px; }
   .genebar { grid-template-columns: repeat(4, 1fr); }
   .genebar button:nth-child(4n) { border-right: 0; }
-  .ed-grid { grid-template-columns: 1fr; }
+  .ed-grid { grid-template-columns: minmax(0, 1fr); }
   .ed-cols { columns: 1; }
-  .teasers { grid-template-columns: 1fr 1fr; }
+  .teasers { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .teaser:nth-child(3n) { border-right: 1px solid var(--rule); }
   .teaser:nth-child(2n) { border-right: 0; }
   .teaser:nth-child(2n+1) { padding-left: 0; }
   .spotfield { height: 420px; }
 }
 @media (max-width: 560px) {
-  .figures { grid-template-columns: 1fr; }
+  .figures { grid-template-columns: minmax(0, 1fr); }
   .figures-vs { display: none; }
-  .teasers { grid-template-columns: 1fr; }
+  .teasers { grid-template-columns: minmax(0, 1fr); }
   .teaser { border-right: 0 !important; padding: 0 !important; border-bottom: 1px solid var(--rule-soft); padding-bottom: 14px !important; }
   .teaser img { max-height: 84px; }
   .genebar { grid-template-columns: repeat(2, 1fr); }

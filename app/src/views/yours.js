@@ -13,6 +13,15 @@ p.Trp1282*
 
 export default async function yours({ root, panels, index, go }) {
   let gene = await loadGene(state.gene);
+  // The page starts with a worked example rather than an empty box: a published
+  // list, clearly labelled, that the visitor can type over.
+  const example = () => {
+    const p = (panels.presets[gene.gene] || []).slice(-1)[0];
+    const legacy = Object.entries(panels.legacy[gene.gene] || {});
+    if (!p) return SAMPLE;
+    const names = p.variants.map((c) => legacy.find(([, v]) => v === c)?.[0] || c);
+    return `# Example: ${p.name}. Select all and paste your own list over it.\n${names.join('\n')}`;
+  };
   const opt = { ...state.opt, pops: state.opt.pops?.length ? state.opt.pops : MAIN_POPS };
   const area = h('textarea', { rows: '14', spellcheck: 'false', 'aria-label': 'Your variant list', oninput: () => read() });
   const out = h('div');
@@ -23,7 +32,7 @@ export default async function yours({ root, panels, index, go }) {
       out.replaceChildren(h('div.empty', {}, h('h3', {}, 'Nothing set yet'),
         h('p.meta', {}, 'Paste the list your laboratory, state programme or class uses. HGVS coding names, protein changes, gnomAD ids and legacy names such as F508del, 35delG or HbS are all read.'),
         h('div.btnrow', { style: { justifyContent: 'center', marginTop: '12px' } },
-          h('button.btn', { type: 'button', onclick: () => { area.value = SAMPLE; read(); } }, 'Use an example list'))));
+          h('button.btn', { type: 'button', onclick: () => { area.value = example(); read(); } }, 'Use an example list'))));
       return;
     }
     const panel = matched.map((v) => v.c);
@@ -62,7 +71,7 @@ export default async function yours({ root, panels, index, go }) {
       aside: `Reading against ${gene.gene} — ${gene.disease}. Change the gene below to read a different list.` }),
     h('div.toolbar', {},
       h('label.field', {}, h('span', {}, 'Read against'),
-        h('select', { onchange: async (e) => { gene = await loadGene(e.target.value); read(); } },
+        h('select', { onchange: async (e) => { gene = await loadGene(e.target.value); area.value = example(); read(); } },
           Object.keys(index.genes).map((g) => h('option', { value: g, selected: g === gene.gene ? true : null }, `${g} — ${index.genes[g].disease}`)))),
       h('button.btn.btn-ghost', { type: 'button', onclick: () => { area.value = ''; read(); } }, 'Clear')),
     h('div.workgrid', {},
@@ -73,6 +82,7 @@ export default async function yours({ root, panels, index, go }) {
         h('figure', { style: { marginTop: '20px' } }, h('img.cut', { src: art('desk'), alt: '' }),
           h('figcaption', {}, 'Nothing typed here is uploaded. Close the tab and it is gone unless you pressed save.'))))));
 
+  area.value = example();
   read();
 }
 

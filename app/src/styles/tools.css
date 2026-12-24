@@ -5,7 +5,7 @@
 }
 .toolbar .field { min-width: 150px; }
 .toolbar .grow { flex: 1; }
-.workgrid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(290px, .85fr); gap: 0 var(--gut); align-items: start; }
+.workgrid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .85fr); gap: 0 var(--gut); align-items: start; }
 .workgrid > * + * { border-left: 1px solid var(--rule); padding-left: var(--gut); }
 .slat { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: baseline; padding: 8px 0; border-bottom: 1px solid var(--rule-soft); }
 .slat b { font-weight: 500; }
@@ -27,27 +27,27 @@
 .step { counter-increment: step; border-top: 1px solid var(--rule); padding: 18px 0 22px; }
 .step[hidden] { display: none; }
 .step-n { font-family: var(--mono); font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--red-ink); }
-.choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 10px; margin-top: 12px; }
+.choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(185px, 100%), 1fr)); gap: 10px; margin-top: 12px; }
 .choice { text-align: left; background: rgba(255,255,255,.4); border: 1px solid var(--rule); padding: 12px 14px; cursor: pointer; transition: background .16s var(--ease), border-color .16s var(--ease); }
 .choice:hover { background: var(--paper-2); border-color: var(--ink); }
 .choice[aria-pressed='true'] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .choice[aria-pressed='true'] .meta { color: rgba(241,233,219,.72); }
 .choice b { display: block; font-family: var(--display); font-size: 1.22rem; margin-bottom: 3px; }
-.mixgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px 18px; }
+.mixgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr)); gap: 12px 18px; }
 .mixrow { display: grid; grid-template-columns: 1fr 64px; gap: 8px; align-items: center; }
 .mixrow label { font-size: .92rem; }
 .sheetpage { background: #fff; box-shadow: 0 1px 0 var(--rule), 0 10px 30px rgba(29,32,48,.1); padding: clamp(20px, 3vw, 44px); border: 1px solid var(--rule); }
 .sheetpage h2 { font-family: var(--display); }
 .letter { white-space: pre-wrap; font-family: var(--text); font-size: 1.02rem; line-height: 1.55; }
-.cmp { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gut); }
+.cmp { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--gut); }
 .cmp > * + * { border-left: 1px solid var(--rule); padding-left: var(--gut); }
 .timeline { list-style: none; margin: 0; padding: 0; }
 .timeline li { display: grid; grid-template-columns: 130px 1fr; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--rule-soft); font-size: .95rem; }
 .timeline time { font-family: var(--mono); font-size: 10.5px; color: var(--ink-50); }
 @media (max-width: 980px) {
-  .workgrid { grid-template-columns: 1fr; }
+  .workgrid { grid-template-columns: minmax(0, 1fr); }
   .workgrid > * + * { border-left: 0; padding-left: 0; border-top: 1px solid var(--rule); margin-top: 18px; padding-top: 16px; }
-  .cmp { grid-template-columns: 1fr; }
+  .cmp { grid-template-columns: minmax(0, 1fr); }
   .cmp > * + * { border-left: 0; padding-left: 0; border-top: 1px solid var(--rule); padding-top: 14px; }
 }
 @media print {
@@ -62,7 +62,7 @@
 .baby[data-miss] { background: transparent; box-shadow: inset 0 0 0 1.2px var(--missed); }
 .saved-row { display: grid; grid-template-columns: minmax(0, 1fr) 140px auto; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--rule-soft); }
 .saved-row .btnrow .btn { font-size: 10px; padding: .45em .6em; }
-@media (max-width: 760px) { .saved-row { grid-template-columns: 1fr; } }
+@media (max-width: 760px) { .saved-row { grid-template-columns: minmax(0, 1fr); } }
 pre.formula { font-family: var(--mono); font-size: 12px; line-height: 1.7; background: var(--paper-2); border-left: 3px solid var(--red); padding: 10px 12px; overflow-x: auto; }
 ol.refs, ul.refs { font-size: .95rem; line-height: 1.5; padding-left: 1.2em; }
 ol.refs li, ul.refs li { margin-bottom: .7em; }

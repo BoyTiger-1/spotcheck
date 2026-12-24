@@ -13,7 +13,9 @@ export default async function archive({ root, panels, index, go }) {
 
   function paint() {
     if (!state.saved.length) {
-      list.replaceChildren(h('div.empty', {}, h('h3', {}, 'No back issues yet'),
+      list.replaceChildren(h('div.empty', {},
+        h('img.cut', { src: art('volumes'), alt: '', style: { width: '220px', margin: '0 auto 10px' } }),
+        h('h3', {}, 'No back issues yet'),
         h('p.meta', {}, 'Panels you save appear here, with the date and what they reached. Saving happens in this browser: no account, no server.'),
         h('div.btnrow', { style: { justifyContent: 'center', marginTop: '12px' } },
           h('a.btn.btn-red', { href: '#/lab' }, 'Build one on the panel desk'),

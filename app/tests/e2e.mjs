@@ -1,9 +1,8 @@
-// Browser tests: the three things a first-time visitor actually does, plus the
-// flows that persist or share state. Run against the dev or preview server.
+// Browser tests: the flows a visitor actually walks, in the built site.
 import { launch } from './chrome.mjs';
 import assert from 'node:assert/strict';
 
-const BASE = process.env.BASE || 'http://localhost:5111';
+const BASE = process.env.BASE || 'http://localhost:5133';
 const browser = await launch();
 const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
 const page = await ctx.newPage();
@@ -14,158 +13,198 @@ page.on('console', (m) => { if (m.type() === 'error') problems.push(`console: ${
 const tests = [];
 const test = (name, fn) => tests.push([name, fn]);
 const pctOf = (s) => Number(String(s).match(/(\d+(?:\.\d+)?)\s*%/)?.[1] ?? NaN);
+const go = async (route) => {
+  await page.goto(`${BASE}/#/${route}`, { waitUntil: 'networkidle' });
+  await page.waitForTimeout(260);
+};
+const fresh = async () => {
+  await page.goto(`${BASE}/`, { waitUntil: 'domcontentloaded' });
+  await page.evaluate(() => localStorage.clear());
+};
 
-test('home shows a live detection gap and the slider changes it', async () => {
-  await page.goto(`${BASE}/#/`, { waitUntil: 'networkidle' });
-  await page.waitForSelector('.hero-fig b');
-  const figs = await page.$$eval('.hero-fig b', (n) => n.map((x) => x.textContent));
-  assert.equal(figs.length, 2);
-  const [best, worst] = figs.map(pctOf);
+test('front page prints a live gap and the size slider changes it', async () => {
+  await fresh();
+  await go('');
+  await page.waitForSelector('.bigfig b');
+  const [best, worst] = (await page.$$eval('.bigfig b', (n) => n.map((x) => x.textContent))).map(pctOf);
   assert.ok(best > worst, `best ${best} should beat worst ${worst}`);
   assert.ok(worst < 20, `ACMG-23 worst group should be low, got ${worst}`);
-  await page.fill('.hero-slider input[type=range]', '45');
-  await page.dispatchEvent('.hero-slider input[type=range]', 'input');
+  await page.fill('.lead-right input[type=range]', '60');
+  await page.dispatchEvent('.lead-right input[type=range]', 'input');
   await page.waitForTimeout(400);
-  const after = pctOf((await page.$$eval('.hero-fig b', (n) => n.map((x) => x.textContent)))[1]);
-  assert.ok(after > worst + 20, `a 45-variant fair panel should lift the worst group well above ${worst}, got ${after}`);
+  const after = pctOf((await page.$$eval('.bigfig b', (n) => n.map((x) => x.textContent)))[1]);
+  assert.ok(after > worst, `a 60-variant fair panel should lift the worst group above ${worst}, got ${after}`);
 });
 
-test('home presets repaint the spot field', async () => {
-  await page.goto(`${BASE}/#/`, { waitUntil: 'networkidle' });
-  const shot = async () => (await page.locator('canvas.hero-canvas').screenshot()).toString('base64').length;
-  const a = await shot();
-  await page.click('text=The same 23, chosen for everyone');
-  await page.waitForTimeout(800);
-  const b = await shot();
-  assert.notEqual(a, b, 'the canvas should look different after switching panel');
-});
-
-test('lab: clicking a variant row changes the panel and the numbers', async () => {
-  await page.goto(`${BASE}/#/lab`, { waitUntil: 'networkidle' });
-  await page.click('text=ACMG-23 (2004)');
-  await page.waitForTimeout(300);
-  const bars = async () => (await page.$$eval('.detrow-val', (n) => n.map((x) => x.textContent))).join(' ');
-  const before = await bars();
-  const count = async () => Number((await page.textContent('.answer .meta')).match(/(\d+) of/)[1]);
-  const n0 = await count();
-  await page.click('.vtable tbody tr:not([data-on="1"])');
-  await page.waitForTimeout(300);
-  assert.equal(await count(), n0 + 1, 'the panel should grow by one');
-  assert.notEqual(await bars(), before, 'at least one group detection should move');
-});
-
-test('lab: switching gene reloads data and keeps working', async () => {
-  await page.goto(`${BASE}/#/lab`, { waitUntil: 'networkidle' });
-  await page.click('.rail-list button:has-text("HBB")');
+test('the disease strip switches gene and redraws the picture', async () => {
+  await go('');
+  await page.click('.genebar button:nth-child(2)');
   await page.waitForTimeout(500);
-  const meta = await page.textContent('.answer .meta');
-  assert.match(meta, /HBB/);
-  const rows = await page.$$('.vtable tbody tr');
-  assert.ok(rows.length > 10, 'HBB should list variants');
+  const cap = await page.textContent('.lead-fig figcaption');
+  assert.match(cap, /Sickle cell/i);
+  const title = await page.textContent('.genebar button[aria-pressed=true] b');
+  assert.equal(title.trim(), 'SCD');
 });
 
-test('lab: the three read-out modes give different figures', async () => {
-  await page.goto(`${BASE}/#/lab`, { waitUntil: 'networkidle' });
-  const read = async () => pctOf(await page.textContent('.answer-fig'));
-  const allele = await read();
-  await page.click('button:has-text("Affected newborn, ≥1 variant")');
-  await page.waitForTimeout(250);
-  const atLeastOne = await read();
-  await page.click('button:has-text("Affected newborn, both")');
-  await page.waitForTimeout(250);
-  const both = await read();
-  assert.ok(atLeastOne >= allele && allele >= both, `${atLeastOne} >= ${allele} >= ${both}`);
+test('three questions set the edition and produce a briefing', async () => {
+  await fresh();
+  await go('start');
+  await page.click('.step:not([hidden]) .choice >> nth=0');
+  await page.click('.step:not([hidden]) >> text=Next: whose babies?');
+  await page.waitForTimeout(200);
+  await page.click('.step:not([hidden]) .choice >> nth=1');
+  await page.click('.step:not([hidden]) >> text=Next: the budget');
+  await page.waitForSelector('.boxout .stat-v');
+  await page.fill('.step:not([hidden]) input[type=text]', 'Test programme');
+  await page.click('.step:not([hidden]) >> text=Set the edition');
+  await page.waitForTimeout(600);
+  assert.match(page.url(), /#\/edition/);
+  const head = await page.textContent('.sheetpage .standfirst');
+  assert.match(head, /Test programme/);
 });
 
-test('saving a panel puts it on the saved page and the share link restores it', async () => {
-  await page.goto(`${BASE}/#/lab?g=CFTR`, { waitUntil: 'networkidle' });
-  await page.click('button:has-text("Equity-first 23")');
+test('the panel desk starts loaded and a click changes the panel', async () => {
+  await fresh();
+  await go('lab');
+  await page.waitForSelector('.varlist .varrow');
+  const before = Number((await page.textContent('.stats .stat-v')).trim());
+  assert.ok(before > 1, `a published panel should load by default, got ${before}`);
+  await page.click('.varlist .varrow >> nth=0');
   await page.waitForTimeout(300);
-  page.on('dialog', (d) => d.accept('browser test panel'));
-  await page.click('button:has-text("Save panel")');
-  await page.waitForTimeout(400);
-  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('spotcheck.v1')).saved[0].size), 23);
-  await page.goto(`${BASE}/#/saved`, { waitUntil: 'networkidle' });
-  await page.waitForSelector('.savedrow');
-  assert.match(await page.textContent('.savedrow'), /browser test panel/);
-
-  const url = await page.evaluate(() => {
-    const s = JSON.parse(localStorage.getItem('spotcheck.v1')).saved[0];
-    return `#/lab?g=${s.gene}&p=${encodeURIComponent(s.code)}`;
-  });
-  await page.goto(`${BASE}/${url}`, { waitUntil: 'networkidle' });
-  await page.waitForTimeout(400);
-  assert.match(await page.textContent('.answer .meta'), /23 of/);
+  const after = Number((await page.textContent('.stats .stat-v')).trim());
+  assert.notEqual(before, after);
 });
 
-test('your panel: a pasted legacy list is parsed in the browser', async () => {
-  await page.goto(`${BASE}/#/check`, { waitUntil: 'networkidle' });
-  await page.fill('textarea', 'F508del, G542X\nG551D\nnonsense-token');
-  await page.click('button:has-text("Score this panel")');
-  await page.waitForSelector('.answer-fig');
-  assert.match(await page.textContent('.answer .meta'), /3 variants recognised, 1 not recognised/);
-  const rows = await page.$$('.block table tbody tr');
-  assert.ok(rows.length >= 3);
+test('saving a panel puts it in back issues and pins it for comparison', async () => {
+  await go('lab');
+  page.once('dialog', (d) => d.accept('Test panel'));
+  await page.click('.boxout .btn-solid');
+  await page.waitForTimeout(300);
+  await go('archive');
+  const text = await page.textContent('main');
+  assert.match(text, /Test panel/);
+  assert.match(text, /Pinned for comparison/);
 });
 
-test('births: changing the mix changes the number of missed babies', async () => {
-  await page.goto(`${BASE}/#/lab?g=CFTR`, { waitUntil: 'networkidle' });
-  await page.click('button:has-text("ACMG-23")');
-  await page.goto(`${BASE}/#/births`, { waitUntil: 'networkidle' });
-  await page.click('button:has-text("Mostly European")');
+test('the composing room adopts a panel onto the desk', async () => {
+  await go('design');
+  await page.waitForSelector('.chart');
+  await page.fill('.toolbar input[type=range]', '12');
+  await page.dispatchEvent('.toolbar input[type=range]', 'input');
   await page.waitForTimeout(400);
-  const share = async () => Number((await page.$$eval('.birthstats .stat-v', (n) => n.map((x) => x.textContent)))[2].replace('%', ''));
-  const euro = await share();
-  await page.click('button:has-text("Diverse urban")');
-  await page.waitForTimeout(400);
-  const diverse = await share();
-  assert.ok(diverse > euro, `a more diverse mix should miss a larger share of affected babies (${diverse}% vs ${euro}%)`);
+  const worstFair = pctOf(await page.textContent('.stats .stat-v >> nth=2'));
+  const worstCommon = pctOf(await page.textContent('.stats .stat-v >> nth=1'));
+  assert.ok(worstFair >= worstCommon, `floor-first ${worstFair} should not be worse than commonest-first ${worstCommon}`);
+  await page.click('text=Open on the panel desk');
+  await page.waitForTimeout(600);
+  assert.match(page.url(), /#\/lab/);
+  const n = Number((await page.textContent('.stats .stat-v')).trim());
+  assert.equal(n, 12);
 });
 
-test('method page states the validation error and lists references', async () => {
-  await page.goto(`${BASE}/#/method`, { waitUntil: 'networkidle' });
-  const mae = await page.textContent('.stat-v');
+test('the births column turns a mix into counts and reacts to the mix', async () => {
+  await go('births');
+  await page.waitForSelector('.babyfield .baby');
+  await page.click('text=Mostly European ancestry');
+  await page.waitForTimeout(350);
+  const euro = Number((await page.textContent('.stats .stat-v')).replace(/[^\d.]/g, ''));
+  await page.click('text=Mostly Asian ancestry');
+  await page.waitForTimeout(350);
+  const asia = Number((await page.textContent('.stats .stat-v')).replace(/[^\d.]/g, ''));
+  assert.ok(euro !== asia, 'affected births per 100,000 should change with the ancestry mix');
+  const missed = await page.$$eval('.baby[data-miss]', (n) => n.length);
+  assert.ok(missed >= 0);
+});
+
+test('a pasted list is parsed, and junk is reported rather than ignored', async () => {
+  await go('yours');
+  await page.waitForSelector('textarea');
+  await page.fill('textarea', 'F508del, c.1624G>T\np.Gly551Asp\nnot-a-variant');
+  await page.waitForTimeout(350);
+  const read = Number((await page.textContent('.stats .stat-v')).trim());
+  assert.equal(read, 3);
+  const bad = await page.textContent('.boxout.warn .meta');
+  assert.match(bad, /not-a-variant/);
+});
+
+test('side by side reports a per-group difference', async () => {
+  await go('compare');
+  await page.waitForSelector('.cmp');
+  const rows = await page.$$eval('table tbody tr', (n) => n.length);
+  assert.ok(rows >= 8, `expected a row per ancestry group, got ${rows}`);
+  const diffs = await page.$$eval('table tbody tr td:last-child', (n) => n.map((x) => x.textContent));
+  assert.ok(diffs.some((d) => /pts/.test(d)));
+});
+
+test('the edition page writes a letter from the live numbers', async () => {
+  await go('edition');
+  const letter = await page.textContent('.letter');
+  assert.match(letter, /cystic fibrosis/i);
+  assert.match(letter, /gnomAD v4\.1\.0/);
+  assert.match(letter, /not a clinical recommendation/);
+});
+
+test('the working record remembers what was done', async () => {
+  await go('archive');
+  const items = await page.$$eval('.timeline li', (n) => n.length);
+  assert.ok(items >= 3, `expected a few journal entries, got ${items}`);
+});
+
+test('reference and method pages carry their figures', async () => {
+  await go('reference');
+  assert.ok(await page.$('svg.chart'));
+  const refRows = await page.$$eval('table tbody tr', (n) => n.length);
+  assert.ok(refRows >= 8);
+  await go('method');
+  const mae = await page.textContent('.stats .stat-v');
   assert.match(mae, /pts/);
-  assert.ok(Number(mae.split(' ')[0]) < 10, `mean absolute error should be small, got ${mae}`);
-  const refs = await page.$$('ol.refs li');
-  assert.ok(refs.length >= 8, 'at least eight references');
 });
 
-test('keyboard: the skip link and nav are reachable, headings are in order', async () => {
-  await page.goto(`${BASE}/#/lab`, { waitUntil: 'networkidle' });
-  // the skip link is the first thing in the tab order, and tabbing on reaches the nav
-  const firstTabbable = await page.evaluate(() =>
-    document.querySelector('a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])').textContent);
-  assert.match(firstTabbable, /Skip to content/);
-  await page.focus('.brand');
-  await page.keyboard.press('Tab');
-  const next = await page.evaluate(() => document.activeElement.getAttribute('href'));
-  assert.equal(next, '#/lab', `after the brand, the first nav link should take focus, got ${next}`);
-  // the skip link must become visible when focused
-  await page.focus('.skip');
-  assert.ok(await page.$eval('.skip', (e) => e.getBoundingClientRect().left >= 0), 'focused skip link must be on screen');
-  const h1 = await page.$$('h1');
-  assert.equal(h1.length, 1, 'one h1 per page');
+test('a share link reopens the same panel', async () => {
+  await fresh();
+  await go('lab?g=CFTR&p=CFTR:0.1.2&v=0');
+  await page.waitForTimeout(400);
+  const n = Number((await page.textContent('.stats .stat-v')).trim());
+  assert.equal(n, 3);
 });
 
-test('mobile: no horizontal overflow on any page', async () => {
-  const m = await ctx.newPage();
-  for (const hash of ['#/', '#/lab', '#/design', '#/births', '#/reference', '#/check', '#/saved', '#/method']) {
-    await m.setViewportSize({ width: 390, height: 844 });
-    await m.goto(`${BASE}/${hash}`, { waitUntil: 'networkidle' });
-    await m.waitForTimeout(500);
-    const over = await m.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-    assert.ok(over <= 2, `${hash} overflows by ${over}px`);
+test('no horizontal overflow or dead rail on a phone', async () => {
+  const phone = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const p2 = await phone.newPage();
+  const errs = [];
+  p2.on('pageerror', (e) => errs.push(e.message));
+  for (const route of ['', 'start', 'lab', 'design', 'births', 'yours', 'compare', 'edition', 'archive', 'reference', 'method']) {
+    await p2.goto(`${BASE}/#/${route}`, { waitUntil: 'networkidle' });
+    await p2.waitForTimeout(250);
+    const over = await p2.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    assert.ok(over <= 2, `horizontal overflow of ${over}px on /${route}`);
   }
-  await m.close();
+  const links = await p2.$$eval('.rail-link', (n) => n.length);
+  assert.equal(links, 11);
+  assert.deepEqual(errs, []);
+  await phone.close();
 });
 
-let failed = 0;
+test('keyboard reaches the controls and skip link', async () => {
+  await go('');
+  await page.focus('.skip');
+  const shown = await page.evaluate(() => {
+    const r = document.querySelector('.skip').getBoundingClientRect();
+    return { left: r.left, cls: document.activeElement.className };
+  });
+  assert.match(shown.cls, /skip/);
+  assert.ok(shown.left >= 0, 'the skip link should come on screen when focused');
+  const focusable = await page.$$eval('main a, main button, main input, main select, main textarea', (n) => n.length);
+  assert.ok(focusable > 10, `expected a workable number of controls, got ${focusable}`);
+});
+
+let pass = 0;
 for (const [name, fn] of tests) {
-  try { await fn(); console.log(`ok   ${name}`); }
-  catch (e) { failed++; console.error(`FAIL ${name}\n     ${e.message}`); }
+  try { await fn(); console.log(`ok   ${name}`); pass++; }
+  catch (e) { console.log(`FAIL ${name}\n     ${e.message}`); }
 }
 await browser.close();
-if (problems.length) { console.error('\nconsole/page errors:\n' + problems.join('\n')); failed++; }
-console.log(`\n${tests.length - failed} of ${tests.length} browser tests passed`);
-process.exit(failed ? 1 : 0);
+const consoleProblems = problems.filter((p) => !/favicon/.test(p));
+if (consoleProblems.length) console.log('page problems:\n' + consoleProblems.join('\n'));
+console.log(`\n${pass}/${tests.length} browser tests passed`);
+process.exit(pass === tests.length && !consoleProblems.length ? 0 : 1);

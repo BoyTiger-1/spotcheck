@@ -26,7 +26,7 @@ let railEl = null;
 
 function chrome() {
   railEl = rail('');
-  const main = h('main#main', { tabindex: '-1' });
+  const main = h('main', { id: 'main', tabindex: '-1' });
   app.append(h('div.sheet', {}, masthead(), h('div.frame', {}, railEl, main)));
   return main;
 }

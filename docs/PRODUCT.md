@@ -40,13 +40,13 @@ Three things, none of which answer the question together:
 
 | When | What happens | Section used |
 |---|---|---|
-| Monday, a question lands | "How does our panel do by ancestry?" | **Set the edition** — three questions produce the first honest number in about half a minute |
-| Monday afternoon | Load the real list, see every group, see what the same budget could reach | **The panel desk** |
-| Tuesday | Test the counter-argument: is the fairer panel a loss for anyone? | **Composing room**, **Side by side** |
-| Wednesday | Translate percentages into the programme's own births | **The births column** |
-| Thursday | Write it up for the medical director | **Your edition** — printable briefing and a letter |
-| Friday | File it, with the method and limits attached | **Back issues**, **Method & limits** |
-| Next month | Come back, reopen the saved panel, change one thing | **Back issues** → **The panel desk** |
+| Monday, a question lands | "How does our panel do by ancestry?" | **Set up my programme** — three questions produce the first honest number in about half a minute |
+| Monday afternoon | Load the real list, see every group, see what the same budget could reach | **Pick the variants** |
+| Tuesday | Test the counter-argument: is the fairer panel a loss for anyone? | **Build a fairer panel**, **Compare two panels** |
+| Wednesday | Translate percentages into the programme's own births | **Babies missed each year** |
+| Thursday | Write it up for the medical director | **Print and hand over** — printable briefing and a letter |
+| Friday | File it, with the method and limits attached | **My saved work**, **How the maths works** |
+| Next month | Come back, reopen the saved panel, change one thing | **My saved work** → **Pick the variants** |
 
 ## The journey, end to end
 
@@ -58,7 +58,7 @@ Three things, none of which answer the question together:
    next" list is computed for whichever ancestry group is currently worst served.
 4. **Test the alternative.** The composing room grows panels under two rules and
    reports the cost of equity; side by side prints the difference group by group.
-5. **Make it concrete.** The births column turns detection rates into children a year
+5. **Make it concrete.** The babies page turns detection rates into children a year
    for the programme's own ancestry mix.
 6. **Hand it over.** Your edition writes a one-page briefing and a plain-text letter,
    both printable, both carrying the limits with them.

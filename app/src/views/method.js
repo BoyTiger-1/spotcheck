@@ -31,7 +31,7 @@ export default async function method({ root, panels }) {
   const epi = epidemiology(gene, OPT);
 
   root.append(h('div.page', {},
-    head({ kicker: 'How the maths works', title: 'The arithmetic, the check, and what it cannot tell you.',
+    head({ kicker: 'Arithmetic, checks and limits', title: 'The arithmetic, the check, and what it cannot tell you.',
       stand: 'Everything in Spotcheck comes out of two public datasets and about forty lines of arithmetic. Nothing is simulated and nothing is fitted to the result.',
       cut: 'loupe' }),
 

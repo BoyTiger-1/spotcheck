@@ -66,7 +66,7 @@ export default async function yours({ root, panels, index, go }) {
   }
 
   root.append(h('div.page', {},
-    head({ kicker: 'Paste my own list', title: 'Set your list in type.',
+    head({ kicker: 'Your list, read and checked', title: 'Set your list in type.',
       stand: 'Paste the panel you actually use. It is parsed and scored inside this page: there is no server to send it to, and nothing is stored unless you save it.',
       aside: `Reading against ${gene.gene} — ${gene.disease}. Change the gene below to read a different list.` }),
     h('div.toolbar', {},

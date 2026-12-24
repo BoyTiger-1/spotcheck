@@ -44,7 +44,7 @@ This is a desk calculation from public population data. It uses no patient data 
 Prepared with Spotcheck (gnomAD v4.1.0, ClinVar 2026-10-11).`;
 
   root.append(h('div.page', {},
-    head({ kicker: 'Print and hand over', title: 'One page to hand to someone else.',
+    head({ kicker: 'A briefing and a letter', title: 'One page to hand to someone else.',
       stand: 'Everything you have set, written out as a briefing you can print, plus a letter you can send. Numbers come from the same arithmetic as the rest of the paper.',
       aside: `Built from: ${gene.gene} · ${size}-variant panel · ${num(perYear)} births a year · mix set on the babies page.` }),
 

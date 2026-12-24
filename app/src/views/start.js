@@ -117,7 +117,7 @@ export default async function start({ root, panels, index, go }) {
   }
 
   root.append(h('div.page', {},
-    head({ kicker: 'Set up my programme', title: 'Three questions, then the paper is about you.',
+    head({ kicker: 'Three questions, about 30 seconds', title: 'Three questions, then the paper is about you.',
       stand: 'Nothing here is personal data and nothing is uploaded. The answers stay in this browser and set what every other section shows.',
       cut: 'desk' }),
     h('div.workgrid', {},

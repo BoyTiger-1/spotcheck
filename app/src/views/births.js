@@ -122,7 +122,7 @@ export default async function birthsView({ root, panels, index }) {
   }
 
   root.append(h('div.page', {},
-    head({ kicker: 'Babies missed each year', title: 'Percentages, counted as babies.',
+    head({ kicker: `${gene.disease} · your birth cohort`, title: 'Percentages, counted as babies.',
       stand: 'A detection rate is hard to argue with because it is abstract. Set the ancestry mix of the babies your programme screens and the same arithmetic comes out as children a year.',
       cut: 'flying' }),
 

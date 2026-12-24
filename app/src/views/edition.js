@@ -44,9 +44,9 @@ This is a desk calculation from public population data. It uses no patient data 
 Prepared with Spotcheck (gnomAD v4.1.0, ClinVar 2026-10-11).`;
 
   root.append(h('div.page', {},
-    head({ kicker: 'Your edition', title: 'One page to hand to someone else.',
+    head({ kicker: 'Print and hand over', title: 'One page to hand to someone else.',
       stand: 'Everything you have set, written out as a briefing you can print, plus a letter you can send. Numbers come from the same arithmetic as the rest of the paper.',
-      aside: `Built from: ${gene.gene} · ${size}-variant panel · ${num(perYear)} births a year · mix set in the births column.` }),
+      aside: `Built from: ${gene.gene} · ${size}-variant panel · ${num(perYear)} births a year · mix set on the babies page.` }),
 
     h('div.toolbar.no-print', {},
       h('label.field.grow', {}, h('span', {}, 'Programme name on the briefing'),
@@ -106,7 +106,7 @@ Prepared with Spotcheck (gnomAD v4.1.0, ClinVar 2026-10-11).`;
           h('figure', {}, h('img.cut', { src: art('desk'), alt: '' }),
             h('figcaption', {}, 'Nothing is sent from this page. Copying the letter puts it on your clipboard; that is as far as it goes.')),
           h('p.meta', { style: { marginTop: '14px' } }, 'Change the numbers by editing the panel on the ',
-            h('a.jump', { href: '#/lab' }, 'panel desk'), ' or the births mix in the ', h('a.jump', { href: '#/births' }, 'births column'), '.')))))); 
+            h('a.jump', { href: '#/lab' }, 'panel desk'), ' or the births mix in the ', h('a.jump', { href: '#/births' }, 'babies page'), '.')))))); 
 
   note('Produced a briefing', '#/edition');
   function stat(v, l, tone) { return h('div.stat', {}, h('div.stat-v', { 'data-tone': tone || null }, v), h('div.stat-l', {}, l)); }

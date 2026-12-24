@@ -1,5 +1,6 @@
 import { h, pct, popLabel, popShort, detectionChart, num } from '../ui.js';
 import { head, band, art } from '../paper.js';
+import { flock, perStorkFor } from '../flock.js';
 import { loadGene } from '../data.js';
 import { state, pinCompare, unpinCompare, note } from '../state.js';
 import { decodePanel, detection, outcomes, buildPanel, births, normaliseMix, MAIN_POPS } from '../model.js';
@@ -34,11 +35,13 @@ export default async function compare({ root, panels, index }) {
     const scale = (state.programme.births || 50000) / 1e5;
     const worstA = Math.min(...pops.map((p) => dA[p] ?? 0)), worstB = Math.min(...pops.map((p) => dB[p] ?? 0));
     const rows = pops.map((p) => ({ p, a: dA[p] ?? 0, b: dB[p] ?? 0 })).sort((x, y) => (y.b - y.a) - (x.b - x.a));
+    // both flights are drawn to one scale, so the two pictures can be compared
+    const per = perStorkFor(Math.max(bA.per100k, bB.per100k) * scale * 10, 40);
 
     out.replaceChildren(
       h('div.cmp', {},
-        side(A, dA, worstA, bA, scale, 'Left'),
-        side(B, dB, worstB, bB, scale, 'Right')),
+        side(A, dA, worstA, bA, scale, 'Left', per),
+        side(B, dB, worstB, bB, scale, 'Right', per)),
       band('Group by group', 'Positive means the right-hand panel finds more of that group’s disease alleles.',
         h('div.scroller', {}, h('table', {},
           h('thead', {}, h('tr', {}, h('th', {}, 'Ancestry group'), h('th.num', {}, A.name), h('th.num', {}, B.name), h('th.num', {}, 'Difference'))),
@@ -54,14 +57,21 @@ export default async function compare({ root, panels, index }) {
     note(`Compared ${A.name} with ${B.name}`, '#/compare');
   }
 
-  function side(P, d, worst, b, scale, which) {
+  function side(P, d, worst, b, scale, which, per) {
     const worstPop = pops.reduce((a, p) => ((d[p] ?? 0) < (d[a] ?? 1) ? p : a), pops[0]);
     return h('div', {},
       h('p.kicker', {}, `${which} · ${P.panel.length} variant${P.panel.length === 1 ? '' : 's'}`),
       h('h3.hed.hed-s', {}, P.name),
       h('div.stats', { style: { marginTop: '12px' } },
         h('div.stat', {}, h('div.stat-v', { 'data-tone': 'bad' }, pct(worst, 1)), h('div.stat-l', {}, `worst-served group (${popShort(worstPop)})`)),
-        h('div.stat', {}, h('div.stat-v', {}, num(b.missed100k * scale, 1)), h('div.stat-l', {}, 'babies a year with a screen that finds nothing'))),
+        h('div.stat', {}, h('div.stat-v', { 'data-tone': 'bad' }, num(b.missed100k * scale * 10, 1)), h('div.stat-l', {}, 'babies missed over ten years'))),
+      h('figure', { style: { marginTop: '14px' } },
+        flock({
+          rows: b.rows.filter((r) => r.weight > 0).sort((x, y) => y.affected - x.affected)
+            .map((r) => ({ pop: r.pop, affected: r.affected * scale * 10, missed: r.missed * scale * 10 })),
+          total: b.per100k * scale * 10, missed: b.missed100k * scale * 10, unit: 'over ten years', per
+        }),
+        h('figcaption', {}, `Babies expected over ten years at ${num((state.programme.births || 50000))} births a year; a stork flying empty is a screen that finds nothing.`)),
       h('div', { style: { marginTop: '16px' } }, detectionChart(d, pops, { height: 22 })));
   }
 
@@ -69,7 +79,7 @@ export default async function compare({ root, panels, index }) {
     h('select', { onchange: (e) => onchange(e.target.value) }, opts.map((o) => h('option', { value: o.id, selected: o.id === value ? true : null }, o.name))));
 
   root.append(h('div.page', {},
-    head({ kicker: `Side by side · ${gene.disease}`, title: 'Two panels, one page.',
+    head({ kicker: `Compare two panels · ${gene.disease}`, title: 'Two panels, one page.',
       stand: 'The argument for changing a panel is a comparison. Put the list you use beside the list the data suggests, and print the difference.',
       aside: `Comparing within ${gene.gene}. Change the gene on the panel desk and come back.` }),
     h('div.toolbar', {},

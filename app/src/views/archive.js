@@ -46,7 +46,7 @@ export default async function archive({ root, panels, index, go }) {
   }
 
   root.append(h('div.page', {},
-    head({ kicker: 'Back issues', title: 'Everything you have kept.',
+    head({ kicker: 'My saved work', title: 'Everything you have kept.',
       stand: 'Saved panels, what each reached, and a short record of what you did. All of it lives in this browser; clearing site data clears it.',
       cut: 'volumes' }),
     h('div.workgrid', {},

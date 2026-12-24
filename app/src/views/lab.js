@@ -115,7 +115,7 @@ export default async function lab({ root, panels, index, params }) {
     h('button.btn', { type: 'button', title: p.detail, onclick: () => preset(p) }, p.name));
 
   root.append(h('div.page', {},
-    head({ kicker: `The panel desk · ${gene.disease}`, title: 'Work the panel, variant by variant.',
+    head({ kicker: `Pick the variants · ${gene.disease}`, title: 'Work the panel, variant by variant.',
       stand: 'Everything on this page recomputes as you click. The gold mark on each bar shows what the same number of variants could reach in that group if they had been chosen to lift the floor.',
       aside: `${poolVariants(gene, opt()).length} modelled disease alleles in ${gene.gene} · ${index.genes[gene.gene].counts.plp} pathogenic ClinVar records, ${index.genes[gene.gene].counts.in_gnomad} of them seen in gnomAD` }),
 
@@ -157,7 +157,7 @@ export default async function lab({ root, panels, index, params }) {
             h('button.btn.btn-solid', { type: 'button', onclick: () => {
               const name = prompt('Name this panel', `${gene.gene} ${state.panel.length} variants`);
               if (!name) return;
-              const e = savePanel(name, gene); note(`Saved “${name}”`, '#/archive'); toast('Saved to Back issues'); pinCompare({ id: e.id, name, gene: gene.gene, code: e.code });
+              const e = savePanel(name, gene); note(`Saved “${name}”`, '#/archive'); toast('Saved to My saved work'); pinCompare({ id: e.id, name, gene: gene.gene, code: e.code });
             } }, 'Save'),
             h('button.btn', { type: 'button', onclick: async () => {
               try { await navigator.clipboard.writeText(shareURL(gene)); toast('Share link copied'); }

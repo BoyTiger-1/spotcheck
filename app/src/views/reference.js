@@ -14,7 +14,7 @@ export default async function reference({ root, panels, index }) {
     .sort((a, b) => b.vus / (b.plp + b.vus) - a.vus / (a.plp + a.vus));
 
   root.append(h('div.page', {},
-    head({ kicker: 'Reference desk', title: 'Why the gap is there in the first place.',
+    head({ kicker: 'Who is in the data', title: 'Why the gap is there in the first place.',
       stand: 'A panel can only carry variants somebody has seen and somebody has classified. Both of those steps have been uneven, and the unevenness is measurable in the same two files this tool runs on.',
       aside: 'Counts below are from the bundled gnomAD v4.1.0 and ClinVar 2026-10-11 extracts for the eight genes.' }),
 

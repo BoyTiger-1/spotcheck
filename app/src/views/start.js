@@ -71,7 +71,7 @@ export default async function start({ root, panels, index, go }) {
         resultBox,
         h('div.btnrow', { style: { marginTop: '18px' } },
           h('button.btn', { type: 'button', onclick: () => { step = 1; redraw(); } }, 'Back'),
-          h('button.btn.btn-red.btn-lg', { type: 'button', onclick: finish }, 'Set the edition')))
+          h('button.btn.btn-red.btn-lg', { type: 'button', onclick: finish }, 'Set up my edition')))
     ];
   }
 
@@ -117,7 +117,7 @@ export default async function start({ root, panels, index, go }) {
   }
 
   root.append(h('div.page', {},
-    head({ kicker: 'Set the edition', title: 'Three questions, then the paper is about you.',
+    head({ kicker: 'Set up my programme', title: 'Three questions, then the paper is about you.',
       stand: 'Nothing here is personal data and nothing is uploaded. The answers stay in this browser and set what every other section shows.',
       cut: 'desk' }),
     h('div.workgrid', {},
@@ -128,7 +128,7 @@ export default async function start({ root, panels, index, go }) {
           h('p.meta', {}, 'Skip straight to a section. You can come back and set this up at any time.'),
           h('div.btnrow', { style: { marginTop: '10px' } },
             h('a.btn', { href: '#/lab' }, 'Panel desk'),
-            h('a.btn', { href: '#/design' }, 'Composing room'),
+            h('a.btn', { href: '#/design' }, 'Build a fairer panel'),
             h('a.btn', { href: '#/yours' }, 'Paste my own list'))),
         h('figure', { style: { marginTop: '20px' } }, h('img.cut', { src: art('storkone'), alt: '' }),
           h('figcaption', {}, 'Spotcheck is a research and teaching tool. It does not diagnose anyone and is not medical advice.'))))));

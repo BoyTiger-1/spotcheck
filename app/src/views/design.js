@@ -81,7 +81,7 @@ export default async function design({ root, panels, index, go }) {
     oninput: (e) => { k = Number(e.target.value); paint(); } });
 
   root.append(h('div.page', {},
-    head({ kicker: `Composing room · ${gene.disease}`, title: 'Set the panel one variant at a time.',
+    head({ kicker: `Build a fairer panel · ${gene.disease}`, title: 'Set the panel one variant at a time.',
       stand: 'Two rules for growing a panel. Commonest alleles first, which is how these lists actually grew. Or each variant chosen to lift whichever ancestry group is worst served. The gap between the curves is what the habit costs.',
       aside: `${poolVariants(gene, opt).length} candidate variants in ${gene.gene}. Both frontiers are recomputed here, not stored.` }),
 
@@ -94,7 +94,7 @@ export default async function design({ root, panels, index, go }) {
     h('div.workgrid', {},
       h('div', {},
         h('figure', {}, chartBox, h('figcaption', {}, h('b', {}, 'Figure 2. '), 'Detection of the worst-served ancestry group as a panel grows, under the two rules. Drag across the chart to move the marker.')),
-        h('div.stats', { style: { marginTop: '20px' } }, readBox),
+        h('div', { style: { marginTop: '20px' } }, readBox),
         band('The cost of equity', `How many variants each rule needs before every ancestry group clears ${pct(target, 0)}.`, costBox),
         band('What the floor-first panel carries that the other does not', '', listBox),
         band('The two panels, variant by variant', '',

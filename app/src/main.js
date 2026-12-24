@@ -2,7 +2,7 @@ import './styles/paper.css';
 import './styles/front.css';
 import './styles/tools.css';
 import { h } from './ui.js';
-import { masthead, rail, SECTIONS, groupOf } from './paper.js';
+import { masthead, rail, SECTIONS, groupOf, DATELINE } from './paper.js';
 import { state, subscribe } from './state.js';
 import { loadPanels, loadIndex } from './data.js';
 
@@ -24,10 +24,12 @@ const app = document.getElementById('app');
 let teardown = null;
 let railEl = null;
 
+let flagEl = null;
 function chrome() {
   railEl = rail('');
+  flagEl = h('div.flag');
   const main = h('main', { id: 'main', tabindex: '-1' });
-  app.append(h('div.sheet', {}, masthead(), h('div.frame', {}, railEl, main)));
+  app.append(h('div.sheet', {}, masthead(), flagEl, h('div.frame', {}, railEl, main)));
   return main;
 }
 
@@ -49,6 +51,10 @@ async function render(main) {
   document.body.dataset.sec = groupOf(key).id;
   document.body.dataset.hue = groupOf(key).hue;
   const title = SECTIONS.find((s) => s.id === key)?.title ?? 'Front page';
+  flagEl.replaceChildren(
+    h('span.flag-sec', {}, groupOf(key).tab),
+    h('span.flag-title', {}, title),
+    h('span.flag-date', {}, DATELINE));
   document.title = key ? `${title} — Spotcheck` : 'Spotcheck — who does your screening panel miss?';
   try {
     const [{ default: view }, panels, index] = await Promise.all([views[key](), loadPanels(), loadIndex()]);

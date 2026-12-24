@@ -201,12 +201,12 @@ export default async function front({ root, panels, index }) {
     h('section.inside', {},
       h('div.band-head', {}, h('h2.hed.hed-m', {}, 'Inside this edition'), h('p.meta', {}, 'Eleven sections. Everything works offline, nothing needs an account.')),
       h('div.teasers', {},
-        teaser('start', 'Set the edition', 'Three questions — your disease, your babies, your budget — and the whole paper is about your programme.', 'desk'),
-        teaser('lab', 'The panel desk', 'Load a published panel, add and drop variants, watch every ancestry group move. Export, save, share.', 'loupe'),
-        teaser('design', 'Composing room', 'Grow a panel one variant at a time by two rules and read the cost of equity.', 'press'),
-        teaser('births', 'The births column', 'Turn percentages into babies: affected births per 100,000 and how many a panel misses.', 'flying'),
-        teaser('compare', 'Side by side', 'Pin two panels and print the difference, group by group.', 'volumes'),
-        teaser('edition', 'Your edition', 'A one-page briefing and a letter to the programme director, ready to print.', 'desk'))),
+        teaser('start', 'Set up my programme', 'Three questions — your disease, your babies, your budget — and the whole paper is about your programme.', 'desk'),
+        teaser('lab', 'Pick the variants', 'Load a published panel, add and drop variants, watch every ancestry group move. Export, save, share.', 'loupe'),
+        teaser('design', 'Build a fairer panel', 'Grow a panel one variant at a time by two rules and read what the habit costs.', 'press'),
+        teaser('births', 'Babies missed each year', 'Turn percentages into children: affected births a year, and how many a panel misses.', 'flying'),
+        teaser('compare', 'Compare two panels', 'Pin two panels and print the difference, group by group.', 'volumes'),
+        teaser('edition', 'Print and hand over', 'A one-page briefing and a letter to the programme director, ready to print.', 'desk'))),
 
     h('section.editorial', {},
       h('hr.rule-thick'),
@@ -259,8 +259,8 @@ function resume() {
         j ? h('span.meta', {}, `Last: ${j.what.toLowerCase()}${sameDay ? ' today' : when ? ` on ${when.toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}` : ''}.`) : null),
       h('div.btnrow', {},
         h('a.btn', { href: j?.where || '#/lab' }, 'Pick it up'),
-        h('a.btn.btn-ghost', { href: '#/edition' }, 'Read my edition'),
-        h('a.btn.btn-ghost', { href: '#/archive' }, 'Back issues'))));
+        h('a.btn.btn-ghost', { href: '#/edition' }, 'Print and hand over'),
+        h('a.btn.btn-ghost', { href: '#/archive' }, 'My saved work'))));
 }
 
 function teaser(id, title, text, cut) {

@@ -10,8 +10,8 @@ export function perStorkFor(total, max = 64) {
   return Math.ceil(total / max);
 }
 
-export function flock({ rows, total, missed, cap = 88, unit = 'a year', bare = false }) {
-  const per = perStorkFor(total, cap);
+export function flock({ rows, total, missed, cap = 88, unit = 'a year', bare = false, per: fixed }) {
+  const per = fixed || perStorkFor(total, cap);
   const groups = rows
     .map((r) => {
       const n = Math.round(r.affected / per);

@@ -63,7 +63,9 @@ node tools/art/print.mjs chimney    # one scene
 ```
 
 `tools/art/scenes.js` holds the drawings as tonal shapes; `tools/art/engraver.js` turns
-tone into hatch lines. It runs in the same headless Chromium the tests use.
+tone into hatch lines. It runs in the same headless Chromium the tests use. Only the
+seven cuts the site actually uses are kept in `public/art`; the file describes a few
+more (a town at dawn, a marsh, a night sky) that print on demand.
 
 ## Demo path for a video or a judge
 

@@ -23,7 +23,7 @@ export default async function yours({ root, panels, index, go }) {
     return `# Example: ${p.name}. Select all and paste your own list over it.\n${names.join('\n')}`;
   };
   const opt = { ...state.opt, pops: state.opt.pops?.length ? state.opt.pops : MAIN_POPS };
-  const area = h('textarea', { rows: '14', spellcheck: 'false', 'aria-label': 'Your variant list', oninput: () => read() });
+  const area = h('textarea.code', { rows: '14', spellcheck: 'false', 'aria-label': 'Your variant list', oninput: () => read() });
   const out = h('div');
 
   function read() {

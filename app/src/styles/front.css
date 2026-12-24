@@ -123,7 +123,7 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
   gap: 0 var(--gut);
   align-items: stretch;
-  background: #bcdce4 var(--sky) right top/cover no-repeat;
+  background: var(--sky) center top/100% auto no-repeat, linear-gradient(180deg, #bcdce4 0%, #d6eae4 70%, #e7efdd 100%);
   border: 1px solid var(--ink);
   box-shadow: inset 0 0 0 5px rgba(255, 255, 255, .45);
   padding: 16px;
@@ -152,7 +152,9 @@
 .flock.bare .flock-group { border-bottom-color: rgba(29, 32, 48, .22); }
 .flock.bare .stork { width: 34px; }
 .flock.bare .flock-group { grid-template-columns: 170px minmax(0, 1fr); padding: 7px 2px; }
-.hero-stamp { align-self: flex-start; margin: 0 0 8px; background: rgba(247, 242, 231, .9); }
+.hero-stamp { align-self: flex-start; margin: 0 0 8px; background: rgba(247, 242, 231, .92); }
+.hero .flock-key { background: rgba(247, 242, 231, .92); padding: 6px 9px; margin-top: 8px; }
+.hero .flock { background: none; border: 0; box-shadow: none; }
 @media (max-width: 1000px) {
   .hero { grid-template-columns: minmax(0, 1fr); gap: 16px; }
 }

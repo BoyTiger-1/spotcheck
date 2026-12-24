@@ -364,7 +364,7 @@ text.axis.strong { fill: var(--ink); }
   .tab { flex: 1 1 auto; }
   .tab[data-open] { flex: 1 1 100%; order: -1; }
   .tab-link { padding: 8px 10px 9px; font-size: 1.05rem; border-left-width: 5px; }
-  .tab-pages { display: flex; overflow-x: auto; scrollbar-width: none; margin: 0 0 6px; }
+  .tab-pages { display: flex; flex-wrap: wrap; margin: 0 0 6px; }
   .tab-pages::-webkit-scrollbar { display: none; }
   .tab-page { border-bottom: 0; border-right: 1px solid var(--rule-soft); white-space: nowrap; padding: 8px 13px; }
   .tab-page span { display: none; }

@@ -10,8 +10,9 @@ see in each genetic ancestry group — then builds a panel of the same size that
 whoever is worst served, and writes the briefing you would hand to the person who
 decides.
 
-It is laid out as a broadsheet newspaper, because that is what the work is: a front
-page with the finding as its picture, then sections that are real tools. Everything
+It is laid out as a broadsheet newspaper, because that is what the work is: an
+illuminated front page that counts the babies a panel misses, then six sections that
+are real tools. Change a panel anywhere and the page visibly re-prints. Everything
 runs in the browser. No server, no account, nothing to upload, no individual's genetic
 data anywhere in it.
 
@@ -25,31 +26,34 @@ carried by East Asian-ancestry genomes. Twenty-three variants chosen from the sa
 public data to lift the worst-served group reach **61.3%** there, and still hold
 **79.8%** in European genomes.
 
-![The same budget, chosen for everyone](docs/02-the-same-23-for-everyone.png)
+![The same budget, chosen for everyone](docs/02-chosen-for-everyone.png)
 
-## Eleven sections, one job
+## Six sections, eleven pages, one job
 
-| Section | What you do there |
+The paper folds into six sections — Front page, Start here, Panels, Babies, Hand it
+over, Behind the numbers — and the tabs down the left open them.
+
+| Page | What you do there |
 |---|---|
 | **Front page** | The field of alleles, one ring each, in proportion to how often they really occur. Switch disease, switch panel, drag the budget, watch groups go dark. A returning visitor gets a "where you left off" line. |
-| **Set the edition** | Three questions — which condition, whose babies, what budget — and every other page is about your programme. Takes about half a minute. |
-| **The panel desk** | Load a published panel, add and drop variants, see every group move. Ranked "what to add next" for the group currently worst served. Save, share by link, export CSV. |
-| **Composing room** | Grow a panel one variant at a time under two rules, commonest-first and floor-first, and read the cost of equity. Adopt the result onto the desk. |
-| **The births column** | Your ancestry mix and your birth numbers turn detection rates into children: affected births, and how many get a screen that finds nothing. Printable. |
-| **Your own panel** | Paste the list your laboratory, state programme or class uses. HGVS, gnomAD ids and legacy names (`F508del`, `35delG`, `HbS`) all parse, in the page. |
-| **Side by side** | Pin two panels — published, generated, pasted or saved — and print the difference group by group. |
-| **Your edition** | A one-page briefing and a plain-text letter to the programme director, both carrying the limits with them. |
-| **Back issues** | Saved panels with what each reached, and a dated record of your work, with links back into it. |
-| **Reference desk** | Why the gap exists: who is actually in the database, and where uncertain classifications pile up. |
-| **Method & limits** | The arithmetic, the validation against an independent registry study, and what the tool cannot tell you. |
+| **Set up my programme** | Three questions — which condition, whose babies, what budget — and every other page is about your programme. Takes about half a minute. |
+| **Pick the variants** | Load a published panel, add and drop variants, see every group move. Ranked "what to add next" for the group currently worst served. Save, share by link, export CSV. |
+| **Build a fairer panel** | Grow a panel one variant at a time under two rules, commonest-first and floor-first, and read the cost of equity. Adopt the result onto the desk. |
+| **Babies missed each year** | Your ancestry mix and your birth numbers turn detection rates into children: a flight of storks, one per group, where a stork flying empty is a baby whose screen finds nothing. The two ten-year counts — your panel against a floor-first panel of the same size — stand side by side. Printable. |
+| **Paste my own list** | Paste the list your laboratory, state programme or class uses. HGVS, gnomAD ids and legacy names (`F508del`, `35delG`, `HbS`) all parse, in the page. |
+| **Compare two panels** | Pin two panels — published, generated, pasted or saved — and print the difference group by group, with a flight of storks on each side drawn to one scale. |
+| **Print and hand over** | A one-page briefing and a plain-text letter to the programme director, both carrying the limits with them. |
+| **My saved work** | Saved panels with what each reached, and a dated record of your work, with links back into it. |
+| **Who is in the data** | Why the gap exists: who is actually in the database, and where uncertain classifications pile up. |
+| **How the maths works** | The arithmetic, the validation against an independent registry study, and what the tool cannot tell you. |
 
-| The panel desk | The composing room |
+| Pick the variants | Build a fairer panel |
 |---|---|
-| ![Panel desk](docs/03-panel-desk.png) | ![Composing room](docs/04-composing-room.png) |
+| ![Pick the variants](docs/03-pick-the-variants.png) | ![Build a fairer panel](docs/04-build-a-fairer-panel.png) |
 
-| The births column | Your edition |
+| Babies missed each year | Print and hand over |
 |---|---|
-| ![Births](docs/05-births-column.png) | ![Edition](docs/07-your-edition.png) |
+| ![Babies](docs/05-babies-missed-each-year.png) | ![Edition](docs/07-print-and-hand-over.png) |
 
 ## The computation
 
@@ -125,7 +129,7 @@ about 11% against an observed 56.2%. One census label covers ancestries whose CF
 allele pools barely overlap, which is the clearest demonstration in the tool that race
 and genetic ancestry are different things.
 
-![Method and limits](docs/11-method-and-limits.png)
+![How the maths works](docs/11-how-the-maths-works.png)
 
 ## Limits
 

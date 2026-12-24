@@ -173,7 +173,7 @@ export default async function front({ root, panels, index }) {
     h('div.lead', {},
       h('div.lead-left', {},
         h('p.kicker', {}, 'The instrument'),
-        h('h2.hed.hed-l', {}, 'What this list can actually see.'),
+        h('h2.hed.hed-m', {}, 'What this list can actually see.'),
         h('p.standfirst', {}, 'Every ring on the right is one disease-causing allele, placed as often as it really occurs in that ancestry group. Change the panel and the page re-prints.'),
         h('div.lead-figs.reprintable', {}, figures),
         verdict,

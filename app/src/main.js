@@ -51,9 +51,11 @@ async function render(main) {
   document.body.dataset.sec = groupOf(key).id;
   document.body.dataset.hue = groupOf(key).hue;
   const title = SECTIONS.find((s) => s.id === key)?.title ?? 'Front page';
+  const group = groupOf(key);
+  const note = SECTIONS.find((s) => s.id === key)?.note ?? '';
   flagEl.replaceChildren(
-    h('span.flag-sec', {}, groupOf(key).tab),
-    h('span.flag-title', {}, title),
+    h('span.flag-sec', {}, group.tab),
+    h('span.flag-title', {}, group.tab === title ? note : title),
     h('span.flag-date', {}, DATELINE));
   document.title = key ? `${title} — Spotcheck` : 'Spotcheck — who does your screening panel miss?';
   try {

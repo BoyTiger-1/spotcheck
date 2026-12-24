@@ -24,48 +24,56 @@ feel in ten seconds instead of asking them to read a paper.
 
 Spotcheck takes any panel of variants, in any of eight recessive-disease genes, and
 computes what it can actually see in each genetic ancestry group. It is laid out as a
-broadsheet newspaper — masthead, index down the side, engraved cuts, figures with
-captions — because the work is editorial: a front page carrying the finding as its
-picture, then sections that are real tools rather than feature cards.
+broadsheet newspaper — masthead, section tabs down the side, hand-drawn engravings,
+figures with captions — because the work is editorial: an illustrated front page that
+counts babies first and percentages second, then six sections that are real tools
+rather than feature cards. Each section prints on its own ground colour, and when you
+change a panel the figures visibly re-print.
 
-The front page is the instrument. A field of rings fills the right-hand column, one
-ring per disease-causing allele, placed in proportion to how often that allele really
+The front page opens on the flight: a sky full of storks, one group of birds per
+ancestry group, each bird carrying the babies expected over ten years in a real birth
+cohort. A stork flying empty is a baby whose screen comes back with nothing found. Under
+it sits the instrument — a field of rings, one
+per disease-causing allele, placed in proportion to how often that allele really
 occurs in that ancestry group. Rings struck in red are the ones the current panel
 finds. Load ACMG-23 and the East Asian column is almost entirely empty: 5.5% of the
 alleles there, against 87.7% in European-ancestry genomes and 98.7% in
 Ashkenazi-ancestry ones. Press "the same number, chosen for everyone" and the column
 fills to 61.3%.
 
-Ten more sections carry the job through to something you can hand to a decision-maker:
+Ten more pages, grouped into five further sections, carry the job through to something
+you can hand to a decision-maker:
 
-- **Set the edition** — three questions (which condition, whose babies, what budget)
+- **Set up my programme** — three questions (which condition, whose babies, what budget)
   and every page is about that programme. About thirty seconds, no account.
-- **The panel desk** — load a published panel, click variants on and off, watch every
+- **Pick the variants** — load a published panel, click variants on and off, watch every
   ancestry group move. Three read-outs: allele detection, the chance a screen sees at
   least one variant in an affected newborn, and the chance it sees both. A gold mark on
   each bar shows what the same budget could reach there if it had been chosen for the
   floor, and a ranked list says what to add next for the group currently worst served.
-- **Composing room** — grow a panel one variant at a time under two rules and compare
+- **Build a fairer panel** — grow a panel one variant at a time under two rules and compare
   the curves. The cost of equity for CFTR: 64 variants to get every ancestry group above
   80% allele detection if you choose for the floor, 80 variants if you add the commonest
   alleles first.
-- **The births column** — your ancestry mix and your birth numbers turn percentages into
-  children: affected births per 100,000, and how many of them get a screen that finds
-  nothing, drawn as one ring per baby.
-- **Your own panel** — paste the list your laboratory, state programme or class uses.
+- **Babies missed each year** — your ancestry mix and your birth numbers turn percentages
+  into children, drawn as the flight. The two ten-year counts stand side by side and
+  large: the babies your panel misses, against the babies a floor-first panel of the same
+  size would miss.
+- **Paste my own list** — paste the list your laboratory, state programme or class uses.
   HGVS, gnomAD ids and legacy names like `F508del`, `35delG` and `HbS` all parse, in the
   page; there is no server to send them to.
-- **Side by side** — pin two panels, published or generated or pasted or saved, and print
-  the difference group by group.
-- **Your edition** — a one-page printable briefing and a plain-text letter to the
+- **Compare two panels** — pin two panels, published or generated or pasted or saved, and
+  print the difference group by group, with a flight of storks on each side drawn to one
+  scale.
+- **Print and hand over** — a one-page printable briefing and a plain-text letter to the
   programme director, written from the live numbers, with the limits travelling inside
   them.
-- **Back issues** — saved panels with what each reached, and a dated record of the work,
+- **My saved work** — saved panels with what each reached, and a dated record of the work,
   linked back into the pages that produced it.
-- **Reference desk** — why the gap exists. 73% of the chromosomes in the reference
+- **Who is in the data** — why the gap exists. 73% of the chromosomes in the reference
   database behind every panel come from European-ancestry genomes; the Middle Eastern
   group is 0.4%. Plus where uncertain classifications pile up, gene by gene.
-- **Method & limits** — the arithmetic, the validation, and the list of things the tool
+- **How the maths works** — the arithmetic, the validation, and the list of things the tool
   cannot tell you.
 
 **The trade-off it refuses to hide.** Raising the floor is not free. In a diverse birth
@@ -111,17 +119,18 @@ reproducible and honest, and the field sizes its rings from the column width and
 fills the frame with as many rows as fit.
 
 The engravings are drawn in code rather than sourced: `tools/art/scenes.js` describes
-each scene — the storks, the chimney and nest, the iron hand press, the loupe over a
-card, the bound volumes — as tonal shapes with gradients, and `tools/art/engraver.js`
+each scene — the flying storks that carry the babies, the sky and rooftops they fly
+over, the chimney and nest, the iron hand press, the loupe over a card, the bound
+volumes — as tonal shapes with gradients, and `tools/art/engraver.js`
 rasterises the tone, blurs a copy of it to bend the lines around the form, and converts
 the result into hatch lines that swell where the tone is dark and cross-hatch in the
 deepest shade, then prints them to WebP. There is no stock art and no generated imagery
 in the project.
 
-Fifteen unit tests pin the arithmetic (including a hand-checkable toy gene) and fifteen
+Fifteen unit tests pin the arithmetic (including a hand-checkable toy gene) and seventeen
 Playwright tests drive the real flows in a headless browser: the budget slider lifting
 the worst-served group, switching disease, walking the three questions through to a
-briefing, clicking a variant row, saving a panel and finding it in back issues, adopting
+briefing, clicking a variant row, saving a panel and finding it in saved work, adopting
 a generated panel onto the desk, changing the births mix, parsing a pasted list and
 reporting the junk, the comparison table, the letter, the working record, a share link
 reopening the same panel, keyboard access, and no horizontal overflow on any of the
@@ -176,7 +185,7 @@ That a student project can take two public datasets and reproduce the equity gap
 registry study measured — then go one step further and show what a better panel of the
 same size looks like — is the part I did not expect to work.
 
-I am also proud that it is a finished product rather than a demo: eleven sections, your
+I am also proud that it is a finished product rather than a demo: eleven pages, your
 own data, saved work and a dated working record, share links, CSV export, printable
 pages, a letter, kind empty and error states, and a method page that lists what the tool
 cannot tell you. And that the drawings are written in code — a small engraving engine

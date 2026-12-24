@@ -96,6 +96,7 @@ export const scenes = {
   stork: () => ({ w: 340, h: 340, layers: stork(T(148, 334)) }),
   storkone: () => ({ w: 340, h: 340, layers: stork(T(148, 334), { one: true }) }),
   flying: () => ({ w: 560, h: 380, layers: flying(T(246, 236)) }),
+  flyingempty: () => ({ w: 560, h: 380, layers: flying(T(246, 236), false) }),
   bundle: () => ({ w: 120, h: 150, layers: bundle(T(58, 28)) }),
   chimney: () => ({ w: 250, h: 620, vb: '100 30 250 620', layers: [
     { a: 90, p: 3.4, warp: 0, outline: 2, shapes: [{ d: rect(120, 372, 170, 280), tone: Hz(0.1, 0.2, 0.72), color: ROSE }] },
@@ -108,7 +109,7 @@ export const scenes = {
     hill('M-10,470C260,410 520,450 760,430C1040,405 1300,460 1610,420V710H-10Z', GRN, 0.3)] }; },
   water: () => ({ w: 1600, h: 260, layers: [{ a: 0, p: 5, warp: 34, soft: 5, outline: 0, shapes: [
     { d: rect(0, 0, 1600, 260), tone: V(0.34, 0.8), color: TEAL }, ...Array.from({ length: 60 }, (_, i) => { const x = R(-40, 1580), y = R(6, 240), w = R(40, 170); return { d: `M${x},${y}q${w / 2},${-5 - y / 40} ${w},0q${-w / 2},${5 + y / 60} ${-w},0Z`, tone: 0.03, color: SKY }; })] }] }),
-  sky: () => { seed = 41; return { w: 1600, h: 800, layers: [
+  sky: () => { seed = 41; return { w: 1600, h: 800, q: 0.7, layers: [
     ...sun(1330, 190, 110, 1600, 800),
     cloudL([[-60, 300, 420, 1.1], [1000, 420, 520, 1.1], [420, 150, 240, 0.8], [560, 560, 380, 0.9], [60, 620, 300, 0.8]]),
     ...town(1600, 830, { hmin: 40, hmax: 100, smin: 60, smax: 110 })] }; },

@@ -118,7 +118,7 @@ test('the composing room adopts a panel onto the desk', async () => {
 
 test('the births column turns a mix into counts and reacts to the mix', async () => {
   await go('births');
-  await page.waitForSelector('.babyfield .baby');
+  await page.waitForSelector('.flock .stork');
   await page.click('text=Mostly European ancestry');
   await page.waitForTimeout(350);
   const euro = Number((await page.textContent('.stats .stat-v')).replace(/[^\d.]/g, ''));
@@ -126,7 +126,7 @@ test('the births column turns a mix into counts and reacts to the mix', async ()
   await page.waitForTimeout(350);
   const asia = Number((await page.textContent('.stats .stat-v')).replace(/[^\d.]/g, ''));
   assert.ok(euro !== asia, 'affected births per 100,000 should change with the ancestry mix');
-  const missed = await page.$$eval('.baby[data-miss]', (n) => n.length);
+  const missed = await page.$$eval('.stork[data-miss]', (n) => n.length);
   assert.ok(missed >= 0);
 });
 
@@ -206,8 +206,8 @@ test('no horizontal overflow or dead rail on a phone', async () => {
     const over = await p2.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     assert.ok(over <= 2, `horizontal overflow of ${over}px on /${route}`);
   }
-  const links = await p2.$$eval('.rail-link', (n) => n.length);
-  assert.equal(links, 11);
+  const tabs = await p2.$$eval('.tab-link', (n) => n.length);
+  assert.equal(tabs, 6);
   assert.deepEqual(errs, []);
   await phone.close();
 });

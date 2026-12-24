@@ -117,7 +117,7 @@ export class SpotField {
     const blockW = (this.w + crop * 2) / n;
     const pad = blockW * 0.06;
     const inner = blockW - pad * 2;
-    const top = labels ? 34 : 8;
+    const top = labels ? 42 : 8;
     // spot size comes from the column width; the field then fills the frame with
     // as many rows as fit, so the picture is never a small block in a big box.
     const r = inner / (cols + (cols - 1) * gapRatio) / 2;
@@ -166,13 +166,9 @@ export class SpotField {
       if (!c.points) continue; // a rebuild is in flight; the next frame draws it
       if (this.opts.labels) {
         const w = this.geom.blockW - this.geom.pad * 2;
-        ctx.font = '600 9.5px "Martian Mono Variable", ui-monospace, monospace';
-        ctx.fillStyle = 'rgba(29,32,48,0.62)';
-        let txt = label(c.pop).toUpperCase();
-        while (txt.length > 3 && ctx.measureText(txt).width > w - 6) txt = txt.slice(0, -1);
-        ctx.fillText(txt, c.x, 15);
+        drawLabel(ctx, label(c.pop), c.x, w);
         ctx.strokeStyle = 'rgba(29,32,48,0.26)';
-        ctx.beginPath(); ctx.moveTo(c.x, 22.5); ctx.lineTo(c.x + w, 22.5); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(c.x, 30.5); ctx.lineTo(c.x + w, 30.5); ctx.stroke();
       }
       if (c !== this.columns[0]) {
         ctx.strokeStyle = 'rgba(29,32,48,0.1)';
@@ -186,6 +182,27 @@ export class SpotField {
         const isHover = this.hover && this.hover.allele.c === p.a.c && this.hover.pop === c.pop;
         drawSpot(ctx, p.x, p.y, r, found ? k : 1 - k, isHover);
       }
+    }
+  }
+}
+
+/** Ancestry group names are never cut short: they wrap, and shrink only as far as 10px. */
+function drawLabel(ctx, name, x, w) {
+  const words = name.split(' ');
+  for (let size = 14; size >= 10; size -= 0.5) {
+    ctx.font = `600 ${size}px "Newsreader Variable", Georgia, serif`;
+    const lines = [];
+    let line = '';
+    for (const word of words) {
+      const next = line ? `${line} ${word}` : word;
+      if (line && ctx.measureText(next).width > w) { lines.push(line); line = word; } else line = next;
+    }
+    lines.push(line);
+    const fits = lines.length <= 2 && lines.every((l) => ctx.measureText(l).width <= w);
+    if (fits || size === 10) {
+      ctx.fillStyle = 'rgba(29,32,48,0.82)';
+      lines.slice(0, 2).forEach((l, i) => ctx.fillText(l, x, 12 + i * (size + 2)));
+      return;
     }
   }
 }

@@ -2,7 +2,7 @@ import './styles/paper.css';
 import './styles/front.css';
 import './styles/tools.css';
 import { h } from './ui.js';
-import { masthead, rail, SECTIONS } from './paper.js';
+import { masthead, rail, SECTIONS, groupOf } from './paper.js';
 import { state, subscribe } from './state.js';
 import { loadPanels, loadIndex } from './data.js';
 
@@ -44,11 +44,10 @@ async function render(main) {
   teardown?.();
   teardown = null;
   main.replaceChildren(h('p.meta', { style: { padding: '40px 0' } }, 'Setting the page…'));
-  document.querySelectorAll('.rail-link').forEach((a) => {
-    const id = a.getAttribute('href').replace('#/', '');
-    a.setAttribute('aria-current', id === key ? 'page' : 'false');
-  });
+  railEl.replaceWith(railEl = rail(key));
   document.body.dataset.route = key || 'front';
+  document.body.dataset.sec = groupOf(key).id;
+  document.body.dataset.hue = groupOf(key).hue;
   const title = SECTIONS.find((s) => s.id === key)?.title ?? 'Front page';
   document.title = key ? `${title} — Spotcheck` : 'Spotcheck — who does your screening panel miss?';
   try {

@@ -3,11 +3,11 @@
 
 export const POPS = [
   { id: 'afr', label: 'African / African-American', short: 'African' },
-  { id: 'amr', label: 'Admixed American', short: 'Admixed Am.' },
+  { id: 'amr', label: 'Admixed American', short: 'Admixed American' },
   { id: 'asj', label: 'Ashkenazi Jewish', short: 'Ashkenazi' },
   { id: 'eas', label: 'East Asian', short: 'East Asian' },
   { id: 'fin', label: 'European (Finnish)', short: 'Finnish' },
-  { id: 'mid', label: 'Middle Eastern', short: 'Middle East.' },
+  { id: 'mid', label: 'Middle Eastern', short: 'Middle Eastern' },
   { id: 'nfe', label: 'European (non-Finnish)', short: 'European' },
   { id: 'sas', label: 'South Asian', short: 'South Asian' },
   { id: 'ami', label: 'Amish', short: 'Amish' },

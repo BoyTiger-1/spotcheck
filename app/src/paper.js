@@ -1,23 +1,35 @@
-// Newspaper furniture: masthead, index rail, section headers, engraved cuts.
+// Newspaper furniture: masthead, section tabs, page heads, engraved cuts.
 import { h } from './ui.js';
 
-export const ART = (name) => new URL(`../public/art/${name}.webp`, import.meta.url).href;
 const BASE = import.meta.env.BASE_URL || '/';
 export const art = (name) => `${BASE}art/${name}.webp`;
 
+/** The paper has six sections. Every page lives in one of them. */
+export const GROUPS = [
+  { id: 'front', tab: 'Front page', hue: 'red', pages: [''] },
+  { id: 'setup', tab: 'Start here', hue: 'gold', pages: ['start'] },
+  { id: 'panels', tab: 'Panels', hue: 'teal', pages: ['lab', 'design', 'yours'] },
+  { id: 'babies', tab: 'Babies', hue: 'blue', pages: ['births', 'compare'] },
+  { id: 'handover', tab: 'Hand it over', hue: 'green', pages: ['edition', 'archive'] },
+  { id: 'behind', tab: 'Behind the numbers', hue: 'ink', pages: ['reference', 'method'] }
+];
+
 export const SECTIONS = [
   { id: '', title: 'Front page', note: 'The blind spot, in one picture' },
-  { id: 'start', title: 'Set the edition', note: 'Three questions, 30 seconds' },
-  { id: 'lab', title: 'The panel desk', note: 'Add and drop variants' },
-  { id: 'design', title: 'Composing room', note: 'Grow a fairer panel' },
-  { id: 'births', title: 'The births column', note: 'Babies, not percentages' },
-  { id: 'yours', title: 'Your own panel', note: 'Paste a list, set in type' },
-  { id: 'compare', title: 'Side by side', note: 'Two panels, one page' },
-  { id: 'edition', title: 'Your edition', note: 'Print, letter, hand over' },
-  { id: 'archive', title: 'Back issues', note: 'Saved work and history' },
-  { id: 'reference', title: 'Reference desk', note: 'Who is in the database' },
-  { id: 'method', title: 'Method & limits', note: 'Arithmetic and validation' }
+  { id: 'start', title: 'Set up my programme', note: 'Three questions, 30 seconds' },
+  { id: 'lab', title: 'Pick the variants', note: 'Add and drop, watch every group move' },
+  { id: 'design', title: 'Build a fairer panel', note: 'Grow one variant at a time' },
+  { id: 'yours', title: 'Paste my own list', note: 'Your panel, read and checked' },
+  { id: 'births', title: 'Babies missed each year', note: 'Percentages, counted as children' },
+  { id: 'compare', title: 'Compare two panels', note: 'Side by side, group by group' },
+  { id: 'edition', title: 'Print and hand over', note: 'A briefing and a letter' },
+  { id: 'archive', title: 'My saved work', note: 'Saved panels and what you did' },
+  { id: 'reference', title: 'Who is in the data', note: 'Genes, variants, sources' },
+  { id: 'method', title: 'How the maths works', note: 'Arithmetic, checks and limits' }
 ];
+
+export const groupOf = (route) => GROUPS.find((g) => g.pages.includes(route)) || GROUPS[0];
+export const sectionOf = (route) => SECTIONS.find((s) => s.id === route);
 
 export const DATELINE = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
@@ -30,9 +42,9 @@ export function masthead() {
     h('hr.rule-thick'),
     h('div.masthead-name', {},
       h('img.masthead-cut.l', { src: art('flying'), alt: '', 'aria-hidden': 'true' }),
-      'Spotcheck',
-      h('img.masthead-cut.r', { src: art('flying'), alt: '', 'aria-hidden': 'true' }),
-      h('span.tiny', {}, 'The screening gazette')),
+      h('span.masthead-word', {}, 'Spotcheck'),
+      h('span.tiny', {}, 'The screening gazette'),
+      h('img.masthead-cut.r', { src: art('flying'), alt: '', 'aria-hidden': 'true' })),
     h('hr.rule-double'),
     h('div.masthead-strap', {},
       h('span', {}, 'Eight recessive genes'),
@@ -42,13 +54,25 @@ export function masthead() {
     h('hr.rule'));
 }
 
+/** Section tabs, the way a folded paper shows its sections — plus the pages of the open one. */
 export function rail(current, extra) {
-  const list = h('ul.rail-list', {}, SECTIONS.map((s) => h('li', {},
-    h('a.rail-link', { href: `#/${s.id}`, 'aria-current': s.id === current ? 'page' : null },
-      h('b', {}, s.title), h('span', {}, s.note)))));
+  const open = groupOf(current);
+  const tabs = h('ul.tabs', {}, GROUPS.map((g) => {
+    const first = g.pages[0];
+    const isOpen = g.id === open.id;
+    return h('li.tab', { 'data-hue': g.hue, 'data-open': isOpen ? '' : null },
+      h('a.tab-link', { href: `#/${first}`, 'aria-current': isOpen ? 'true' : 'false' }, g.tab),
+      isOpen && g.pages.length > 1
+        ? h('ul.tab-pages', {}, g.pages.map((p) => {
+            const s = sectionOf(p);
+            return h('li', {}, h('a.tab-page', { href: `#/${p}`, 'aria-current': p === current ? 'page' : null },
+              h('b', {}, s.title), h('span', {}, s.note)));
+          }))
+        : null);
+  }));
   return h('nav.rail', { 'aria-label': 'Sections of this edition' },
-    h('h2', {}, 'Inside'),
-    h('div.rail-wrap', {}, list),
+    h('h2', {}, 'The sections'),
+    h('div.rail-wrap', {}, tabs),
     extra || null);
 }
 

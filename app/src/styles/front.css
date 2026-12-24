@@ -108,3 +108,8 @@
   .genebar { grid-template-columns: repeat(2, 1fr); }
   .genebar button:nth-child(2n) { border-right: 0; }
 }
+.resume { margin-top: 26px; border-top: 3px solid var(--ink); border-bottom: 1px solid var(--rule); padding: 10px 0 12px; background: var(--paper-2); }
+.resume .kicker { padding: 0 12px; }
+.resume-row { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; justify-content: space-between; padding: 4px 12px 0; }
+.resume-row p { margin: 0; font-size: 1.02rem; }
+.resume-row .meta { display: block; }

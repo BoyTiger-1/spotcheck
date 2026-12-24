@@ -57,7 +57,7 @@ export default async function compare({ root, panels, index }) {
   function side(P, d, worst, b, scale, which) {
     const worstPop = pops.reduce((a, p) => ((d[p] ?? 0) < (d[a] ?? 1) ? p : a), pops[0]);
     return h('div', {},
-      h('p.kicker', {}, `${which} · ${P.panel.length} variants`),
+      h('p.kicker', {}, `${which} · ${P.panel.length} variant${P.panel.length === 1 ? '' : 's'}`),
       h('h3.hed.hed-s', {}, P.name),
       h('div.stats', { style: { marginTop: '12px' } },
         h('div.stat', {}, h('div.stat-v', { 'data-tone': 'bad' }, pct(worst, 1)), h('div.stat-l', {}, `worst-served group (${popShort(worstPop)})`)),

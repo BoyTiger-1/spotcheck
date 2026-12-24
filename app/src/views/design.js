@@ -24,6 +24,15 @@ export default async function design({ root, panels, index, go }) {
 
   const kAt = (f, i) => f[Math.min(f.length, Math.max(1, i)) - 1];
 
+  function paintRead(at = k) {
+    const a = kAt(fCommon, at), b = kAt(fFair, at);
+    readBox.replaceChildren(
+      stat(String(at), 'variants of budget'),
+      stat(pct(a.min, 1), 'worst-served group, commonest-first', 'bad'),
+      stat(pct(b.min, 1), 'worst-served group, chosen for the floor', 'good'),
+      stat(`${(100 * (b.min - a.min)).toFixed(0)} pts`, 'what the choice is worth to that group'));
+  }
+
   function paint() {
     const a = kAt(fCommon, k), b = kAt(fFair, k);
     readBox.replaceChildren(
@@ -49,9 +58,10 @@ export default async function design({ root, panels, index, go }) {
       ],
       xLabel: 'variants on the panel', yLabel: 'share of that group’s disease alleles found',
       xMax: maxK, markers: [{ k, label: `${k}` }],
-      onHover: (hk) => { if (hk) { k = hk; sizeInput.value = String(hk); paint(); } }
+      onHover: (hk) => paintRead(hk || k)
     }));
 
+    paintRead(k);
     const chosen = buildPanel(gene, k, 'maximin', opt);
     const common = buildPanel(gene, k, 'frequency', opt);
     const onlyFair = chosen.filter((c) => !common.includes(c));

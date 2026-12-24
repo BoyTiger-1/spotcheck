@@ -151,6 +151,8 @@ export default async function front({ root, panels, index }) {
         h('img.cut.aside-cut', { src: art('chimney'), alt: '' }),
         h('p.cap', {}, 'A stork on the chimney: in most of the United States every newborn is screened within a week of birth. What that screen can see depends on this arithmetic.'))),
 
+    resume(),
+
     h('div.genebar-wrap', {}, h('p.kicker', {}, 'Choose the disease'), geneRow),
 
     h('section.inside', {},
@@ -196,6 +198,26 @@ export default async function front({ root, panels, index }) {
   addEventListener('resize', onResize);
   requestAnimationFrame(onResize);
   return () => { removeEventListener('resize', onResize); field.destroy(); };
+}
+
+/** A returning visitor gets a line telling them where they stopped. */
+function resume() {
+  const j = state.journal[0];
+  if (!j && !state.programme.setUp) return null;
+  const when = j ? new Date(j.when) : null;
+  const sameDay = when && new Date().toDateString() === when.toDateString();
+  return h('section.resume', {},
+    h('p.kicker', {}, 'Where you left off'),
+    h('div.resume-row', {},
+      h('p', {},
+        state.programme.setUp
+          ? `${state.programme.name || 'Your programme'}: ${state.gene}, ${state.panel.length} variants on the desk, ${Number(state.programme.births || 0).toLocaleString('en-US')} births a year. `
+          : `${state.panel.length} variants on the desk in ${state.gene}. `,
+        j ? h('span.meta', {}, `Last: ${j.what.toLowerCase()}${sameDay ? ' today' : when ? ` on ${when.toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}` : ''}.`) : null),
+      h('div.btnrow', {},
+        h('a.btn', { href: j?.where || '#/lab' }, 'Pick it up'),
+        h('a.btn.btn-ghost', { href: '#/edition' }, 'Read my edition'),
+        h('a.btn.btn-ghost', { href: '#/archive' }, 'Back issues'))));
 }
 
 function teaser(id, title, text, cut) {

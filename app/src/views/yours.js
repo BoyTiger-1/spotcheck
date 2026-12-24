@@ -45,7 +45,7 @@ export default async function yours({ root, panels, index, go }) {
       h('div.stats', {},
         st(String(matched.length), `variants read in ${gene.gene}`),
         st(String(unmatched.length), 'lines not recognised', unmatched.length ? 'bad' : ''),
-        st(pct(d[worst] ?? 0, 1), `found in ${popLabel(worst).toLowerCase()} genomes`, 'bad'),
+        st(pct(d[worst] ?? 0, 1), `found in ${popLabel(worst)} genomes`, 'bad'),
         st(pct(Math.min(...pops.map((p) => dFair[p] ?? 0)), 1), 'what the same number chosen for the floor would reach', 'good')),
       h('div', { style: { marginTop: '22px' } }, detectionChart(d, pops, { compare: dFair, compareName: 'same size, chosen for the floor' })),
       unmatched.length ? h('div.boxout.warn', { style: { marginTop: '18px' } },

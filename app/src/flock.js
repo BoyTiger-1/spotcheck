@@ -21,7 +21,7 @@ export function flock({ rows, total, missed, cap = 88, unit = 'a year', bare = f
       return { ...r, n, m };
     })
     .filter((r) => r.n > 0);
-  const wrap = h(bare ? 'div.flock.bare' : 'div.flock', { role: 'img', style: { '--sky': `url(${art('sky')})` },
+  const wrap = h(bare ? 'div.flock.bare' : 'div.flock', { role: 'img', style: { '--sky': `url(${new URL(art('sky'), location.href).href})` },
     'aria-label': `${num(total, 1)} babies ${unit} with this condition, ${num(missed, 1)} of them with a screen that finds nothing; one stork stands for ${per} ${per === 1 ? 'baby' : 'babies'}` });
   for (const g of groups) {
     const birds = h('div.flock-birds');

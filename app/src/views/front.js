@@ -159,7 +159,7 @@ export default async function front({ root, panels, index }) {
 
   // ---- page ---------------------------------------------------------------
   root.append(h('div.front', {},
-    h('section.hero', { style: { '--sky': `url(${art('sky')})` } },
+    h('section.hero', { style: { '--sky': `url(${new URL(art('sky'), location.href).href})` } },
       h('div.hero-plate', {},
         h('p.kicker', {}, `Special edition · ${gene.disease}`),
         h('h1.hed.hed-xl', {}, 'Every panel has a blind spot.'),

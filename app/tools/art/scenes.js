@@ -95,8 +95,8 @@ export const scenes = {
     ...town(1600, 800, { hmin: 70, hmax: 170, smin: 90, smax: 150, roofs: [TEAL, RED, YEL, RED, ROSE] })] }; },
   stork: () => ({ w: 340, h: 340, layers: stork(T(148, 334)) }),
   storkone: () => ({ w: 340, h: 340, layers: stork(T(148, 334), { one: true }) }),
-  flying: () => ({ w: 560, h: 380, layers: flying(T(246, 236)) }),
-  flyingempty: () => ({ w: 560, h: 380, layers: flying(T(246, 236), false) }),
+  flying: () => ({ w: 580, h: 380, layers: flying(T(246, 236)) }),
+  flyingempty: () => ({ w: 580, h: 380, layers: flying(T(246, 236), false) }),
   bundle: () => ({ w: 120, h: 150, layers: bundle(T(58, 28)) }),
   chimney: () => ({ w: 250, h: 620, vb: '100 30 250 620', layers: [
     { a: 90, p: 3.4, warp: 0, outline: 2, shapes: [{ d: rect(120, 372, 170, 280), tone: Hz(0.1, 0.2, 0.72), color: ROSE }] },

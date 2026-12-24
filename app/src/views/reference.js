@@ -20,7 +20,7 @@ export default async function reference({ root, panels, index }) {
       h('div', {},
         h('figure', {},
           chromosomeBar(rows, total),
-          h('figcaption', {}, h('b', {}, ''), 'Chromosomes sampled in gnomAD v4.1.0, averaged over the eight bundled genes. The reference database behind every frequency-ranked panel is itself not evenly drawn.')),
+          h('figcaption', {}, 'Chromosomes sampled in gnomAD v4.1.0, averaged over the eight bundled genes. The reference database behind every frequency-ranked panel is itself not evenly drawn.')),
         h('div.scroller', { style: { marginTop: '18px' } }, h('table', {},
           h('thead', {}, h('tr', {}, h('th', {}, 'Ancestry group'), h('th.num', {}, 'Chromosomes sampled'), h('th.num', {}, 'Share of the database'))),
           h('tbody', {}, rows.map((r) => h('tr', {},
@@ -52,33 +52,20 @@ export default async function reference({ root, panels, index }) {
 
 /** The database as one bar: the European block is the finding. */
 function chromosomeBar(rows, total) {
-  const W = 1000, barY = 34, barH = 140, labelY = barY + barH + 46, H = labelY + 16;
-  const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, class: 'chart', role: 'img',
-    'aria-label': `Share of sampled chromosomes by ancestry group: ${rows.map((r) => `${popShort(r.p)} ${(100 * r.share).toFixed(1)}%`).join(', ')}` });
-  const seg = [];
+  const W = 1000, H = 100, fills = ['#101c3a', '#e2382a', '#ffcd2e', '#5cb3e8', '#3cc79b', '#b7a4ff', '#ff7a66', '#101c3a'];
+  const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, class: 'chart chromo', preserveAspectRatio: 'none', role: 'img',
+    'aria-label': `Share of sampled chromosomes by ancestry group: ${rows.map((r) => `${popLabel(r.p)} ${(100 * r.share).toFixed(1)}%`).join(', ')}` });
   let x = 0;
   rows.forEach((r, i) => {
     const w = Math.max(1.5, r.share * W);
-    seg.push({ r, x, w, i });
+    svg.append(s('rect', { x, y: 0, width: w, height: H, fill: fills[i % fills.length] }));
     x += w;
   });
-  const smalls = seg.filter((g) => g.w <= 96);
-  const slot = W / Math.max(1, smalls.length);
-  smalls.forEach((g, j) => {
-    const sx = (j + 0.5) * slot;
-    svg.append(s('path', { d: `M${g.x + g.w / 2},${barY + barH} L${g.x + g.w / 2},${barY + barH + 16} L${sx},${labelY - 22} L${sx},${labelY - 13}`,
-      fill: 'none', stroke: 'rgba(16,28,58,.35)' }));
-    svg.append(s('text', { x: sx, y: labelY, 'text-anchor': 'middle', class: 'axis strong' }, popShort(g.r.p)));
-    svg.append(s('text', { x: sx, y: labelY + 15, 'text-anchor': 'middle', class: 'axis' }, `${(100 * g.r.share).toFixed(1)}%`));
-  });
-  seg.forEach((g) => {
-    svg.append(s('rect', { x: g.x, y: barY, width: Math.max(0.8, g.w - 1.5), height: barH,
-      fill: g.i === 0 ? '#101c3a' : g.i % 2 ? 'rgba(16,28,58,.55)' : 'rgba(226,56,42,.78)' }));
-    if (g.w > 96) {
-      svg.append(s('text', { x: g.x + 14, y: barY + 40, class: 'axis strong', style: 'fill:#f1e9db' }, popShort(g.r.p)));
-      svg.append(s('text', { x: g.x + 14, y: barY + 62, class: 'axis', style: 'fill:rgba(255,255,255,.82)' }, `${(100 * g.r.share).toFixed(1)}% of the database`));
-    }
-  });
-  svg.append(s('text', { x: 0, y: 18, class: 'axis strong' }, `${Math.round(total).toLocaleString('en-US')} chromosomes, averaged over the eight bundled genes`));
-  return svg;
+  const [first, ...rest] = rows;
+  return h('div', {},
+    h('div.chromo-labels', {},
+      h('p', {}, h('b', {}, pct(first.share, 1)), ` ${popLabel(first.p)}`),
+      h('p', {}, h('b', {}, pct(rest.reduce((t, r) => t + r.share, 0), 1)), ' everyone else')),
+    svg,
+    h('p.meta', {}, `${Math.round(total).toLocaleString('en-US')} chromosomes`));
 }

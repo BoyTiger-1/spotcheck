@@ -1,4 +1,4 @@
-import { h, pct, popLabel, popShort, num, toast } from '../ui.js';
+import { h, inText, pct, popLabel, popShort, num, toast } from '../ui.js';
 import { head, art } from '../paper.js';
 import { loadGene } from '../data.js';
 import { state, update, useGene, setPanel, setProgramme, note } from '../state.js';
@@ -88,7 +88,7 @@ export default async function start({ root, panels, index, go }) {
     resultBox.replaceChildren(h('div.boxout', { style: { marginTop: '18px' } },
       h('h3', {}, 'What this means before you start'),
       h('div.stats', {},
-        stat(num(bNow.per100k * scale, 1), `babies born with ${g.disease.toLowerCase()} in your births each year`),
+        stat(num(bNow.per100k * scale, 1), `babies born with ${inText(g.disease)} in your births each year`),
         stat(num(bNow.missed100k * scale, 1), `of them a ${budget}-variant panel of the usual kind finds nothing for`, 'bad'),
         stat(num(bFair.missed100k * scale, 1), `missed if the same ${budget} variants are chosen to lift the worst-served group`, 'good')),
       h('p.meta', { style: { marginTop: '10px' } }, 'Rates from gnomAD v4.1.0 under Hardy–Weinberg inside each group, weighted by the mix you set. A missed screen here means no variant seen at all.')));

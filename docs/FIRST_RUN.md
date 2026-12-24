@@ -44,11 +44,21 @@ found that way, by the person building it. **No external user testing was done.*
 
 ## Still true after the fixes
 
-- On a phone the front-page picture sits below the headline, the two figures and the
-  buttons; it needs one swipe. That is a deliberate trade: the sentence that explains
-  the picture should come first on a small screen.
+- On a phone the storks come straight after the headline, but the buttons that change the
+  panel need one swipe.
 - The first visit computes two 80-variant frontiers for the composing room (about 70 ms
   on a laptop); on an old phone that is noticeable as a short pause when the page opens.
 - "Ancestry group" still needs a sentence of explanation for a newcomer. It is given on
-  the babies page, the data page and the method page, but not on the front page,
-  where there is no room for it without burying the finding.
+  the babies page, the data page and the method page; the front page has only one line.
+
+## Redesign pass, 24 December 2026
+
+Checked by driving the built site in a browser at 1440x900, 1200x750 and 390x844, not by
+watching other people use it.
+
+| # | What was wrong | What changed |
+|---|---|---|
+| 18 | The storks were thumbnails beside a text box, so the main point was easy to miss. | Ten large storks fill the front page, and the ones without a bundle can be seen at a glance. |
+| 19 | The worst gap was hidden: in a typical birth mix a small group has almost no expected cases, so it had no stork at all. | The front page counts ten babies per group, and prints the birth-cohort totals beside it. |
+| 20 | The Babies page printed the word "null" when a panel was already loaded. | Fixed, with a browser test that looks for stray "null", "undefined" and "NaN". |
+| 21 | Chart labels shrank below a readable size on a phone. | Charts are drawn to the width they are shown at. |

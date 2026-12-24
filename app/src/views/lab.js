@@ -1,4 +1,4 @@
-import { h, pct, popLabel, popShort, detectionChart, tableView, toast, download, num } from '../ui.js';
+import { h, inText, pct, popLabel, popShort, detectionChart, tableView, toast, download, num } from '../ui.js';
 import { head, band, art } from '../paper.js';
 import { ledeFlight } from '../sky.js';
 import { loadGene } from '../data.js';
@@ -118,7 +118,7 @@ export default async function lab({ root, panels, index, params }) {
     h('button.btn', { type: 'button', title: p.detail, onclick: () => preset(p) }, p.name));
 
   root.append(h('div.page', {},
-    head({ title: 'Pick the variants.', stand: `Add one, drop one, and watch who the ${gene.disease.toLowerCase()} screen starts to find.`, picture: sky.el }),
+    head({ title: 'Pick the variants.', stand: `Add one, drop one, and watch who the ${inText(gene.disease)} screen starts to find.`, picture: sky.el }),
 
     h('div.toolbar', {},
       h('label.field', {}, h('span', {}, 'Gene'), h('select', { onchange: (e) => {

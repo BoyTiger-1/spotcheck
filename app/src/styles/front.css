@@ -11,11 +11,14 @@
 .bird .gap { top: 52%; aspect-ratio: 1; border-radius: 50%; border: clamp(1.5px, .012 * var(--w, 200px), 4px) dashed var(--red-ink); background: rgba(255, 255, 255, .9); transition: opacity .25s var(--ease) var(--t, 0s); }
 .bird[data-carry] .gap { opacity: 0; }
 
+/* at a small size the dashes would break up, so the ring is solid */
+.flock .gap, .sky-key .gap, .lane .gap { border: 1.5px solid var(--red-ink) !important; }
+
 /* ---------- ten storks in formation ---------- */
 .flight { position: relative; container-type: size; min-width: 0; }
 .flight .bird {
-  position: absolute; --w: min(18.6cqw, 62cqh); width: var(--w);
-  left: calc(var(--x) * 1cqw); top: calc(var(--y) * 1cqh);
+  position: absolute; --w: min(18.6cqw, 58cqh); width: var(--w);
+  left: calc(var(--x) * 1cqw); top: calc(var(--y) * 1.09cqh);
   animation: flap 1.3s steps(1) infinite var(--f), drift 6s ease-in-out infinite alternate var(--b);
 }
 /* small flights and flocks come to rest, each bird in its own pose */

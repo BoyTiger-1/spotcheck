@@ -1,7 +1,7 @@
 // The sky: storks in formation. A stork with a bundle is a baby whose screen
 // finds at least one variant; a stork without one is a screen that finds
 // nothing. It never means a baby lost, and the key on every page says so.
-import { h, popLabel, popShort } from './ui.js';
+import { h, inText, popLabel, popShort } from './ui.js';
 import { art } from './paper.js';
 
 // Absolute URLs: a relative url() inside a custom property would resolve
@@ -53,7 +53,7 @@ export class Flight {
     }
     this.pop = pop;
     this.el.setAttribute('aria-label',
-      `Ten storks for ten babies born with ${disease.toLowerCase()} in the ${popLabel(pop)} group. ${tenWords(d)} of the ten fly without a bundle: their screen finds nothing.`);
+      `Ten storks for ten babies born with ${inText(disease)} in the ${popLabel(pop)} group. ${tenWords(d)} of the ten fly without a bundle: their screen finds nothing.`);
   }
 }
 

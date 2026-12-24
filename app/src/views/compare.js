@@ -1,4 +1,4 @@
-import { h, pct, popLabel, popShort, detectionChart, num } from '../ui.js';
+import { h, inText, pct, popLabel, popShort, detectionChart, num } from '../ui.js';
 import { head, band, art } from '../paper.js';
 import { flock, perStorkFor } from '../flock.js';
 import { ledeFlight } from '../sky.js';
@@ -21,7 +21,7 @@ export default async function compare({ root, panels, index }) {
     return list.filter((o) => o.panel.length);
   };
   const opts = options();
-  let left = opts.find((o) => o.id.startsWith('pub:'))?.id || opts[0]?.id;
+  let left = opts.filter((o) => o.id.startsWith('pub:')).pop()?.id || opts[0]?.id;
   let right = opts.find((o) => o.id === 'fair:23')?.id || opts[opts.length - 1]?.id;
   const out = h('div');
   const skies = [ledeFlight(), ledeFlight()];
@@ -84,7 +84,7 @@ export default async function compare({ root, panels, index }) {
     h('select', { onchange: (e) => onchange(e.target.value) }, opts.map((o) => h('option', { value: o.id, selected: o.id === value ? true : null }, o.name))));
 
   root.append(h('div.page', {},
-    head({ title: 'Two panels, the same babies.', stand: `Put the ${gene.disease.toLowerCase()} list you use beside the one the data suggests.`, picture: h('div.twoskies', {}, skies.map((x) => x.el)) }),
+    head({ title: 'Two panels, the same babies.', stand: `Put the ${inText(gene.disease)} list you use beside the one the data suggests.`, picture: h('div.twoskies', {}, skies.map((x) => x.el)) }),
     h('div.toolbar', {},
       picker(left, (v) => { left = v; paint(); }, 'Left-hand panel'),
       picker(right, (v) => { right = v; paint(); }, 'Right-hand panel'),

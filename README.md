@@ -1,4 +1,4 @@
-# Spotcheck — the screening gazette
+# Spotcheck
 
 **Who does your genetic screening panel miss?**
 
@@ -10,10 +10,11 @@ see in each genetic ancestry group — then builds a panel of the same size that
 whoever is worst served, and writes the briefing you would hand to the person who
 decides.
 
-It is laid out as a broadsheet newspaper, because that is what the work is: an
-illuminated front page that counts the babies a panel misses, then six sections that
-are real tools. Change a panel anywhere and the page visibly re-prints. Everything
-runs in the browser. No server, no account, nothing to upload, no individual's genetic
+The front page is a sky with ten large storks: ten babies born with the condition in one
+ancestry group. A stork with a bundle is a screen that finds a variant. A stork without
+one is a screen that finds nothing; it does not mean a baby lost. Switch from the
+published panel to a fairer one of the same size, or add a single variant, and bundles
+appear in flight. Everything runs in the browser. No server, no account, nothing to upload, no individual's genetic
 data anywhere in it.
 
 ![The front page](docs/01-front.png)
@@ -30,16 +31,16 @@ public data to lift the worst-served group reach **61.3%** there, and still hold
 
 ## Six sections, eleven pages, one job
 
-The paper folds into six sections — Front page, Start here, Panels, Babies, Hand it
-over, Behind the numbers — and the tabs down the left open them.
+The bar at the top opens six sections: Front page, Start here, Panels, Babies, Hand it
+over, Behind the numbers. Each has its own colour.
 
 | Page | What you do there |
 |---|---|
-| **Front page** | The field of alleles, one ring each, in proportion to how often they really occur. Switch disease, switch panel, drag the budget, watch groups go dark. A returning visitor gets a "where you left off" line. |
+| **Front page** | Ten storks for one ancestry group, with a small flight for each of the eight groups underneath: choose one to bring it forward. Switch panel or add a variant and the count changes in large type, with the total missed in a birth cohort beside it. Below, the same panel as a field of alleles, one ring each, for eight conditions and any budget. |
 | **Set up my programme** | Three questions — which condition, whose babies, what budget — and every other page is about your programme. Takes about half a minute. |
 | **Pick the variants** | Load a published panel, add and drop variants, see every group move. Ranked "what to add next" for the group currently worst served. Save, share by link, export CSV. |
-| **Build a fairer panel** | Grow a panel one variant at a time under two rules, commonest-first and floor-first, and read the cost of equity. Adopt the result onto the desk. |
-| **Babies missed each year** | Your ancestry mix and your birth numbers turn detection rates into children: a flight of storks, one per group, where a stork flying empty is a baby whose screen finds nothing. The two ten-year counts — your panel against a floor-first panel of the same size — stand side by side. Printable. |
+| **Build a fairer panel** | Grow a panel one variant at a time under two rules, commonest first and chosen for everyone, and read what fairness costs. Adopt the result onto the desk. |
+| **Babies missed each year** | Your ancestry mix and your birth numbers turn detection rates into children: a flight of storks, one per group, where a stork flying empty is a baby whose screen finds nothing. The two ten-year counts — your panel against the same number of variants chosen for everyone — stand side by side. Printable. |
 | **Paste my own list** | Paste the list your laboratory, state programme or class uses. HGVS, gnomAD ids and legacy names (`F508del`, `35delG`, `HbS`) all parse, in the page. |
 | **Compare two panels** | Pin two panels — published, generated, pasted or saved — and print the difference group by group, with a flight of storks on each side drawn to one scale. |
 | **Print and hand over** | A one-page briefing and a plain-text letter to the programme director, both carrying the limits with them. |
@@ -72,7 +73,7 @@ affected births are `q²`, both under Hardy–Weinberg within the group.
 
 Panel design is the interesting half. **Commonest-first** adds the variant with the
 highest mean frequency across groups, which is how panels have historically grown.
-**Floor-first** is a greedy maximin search: at each step it adds the variant that
+**Chosen for everyone** (floor-first) is a greedy maximin search: at each step it adds the variant that
 leaves the worst-served group highest, breaking ties by the sum of log detection rates
 (proportional fairness) and then by total detection, followed by two rounds of exchange
 moves testing every panel member against every variant not on the panel. Both
@@ -155,13 +156,13 @@ and genetic ancestry are different things.
 
 ## Design and drawings
 
-The newspaper is set in Gloock (masthead and headlines), Newsreader (text) and Martian
-Mono (figures and labels), all open-licence and self-hosted. The engravings — the
-storks, the chimney, the hand press, the loupe, the bound volumes — are drawn in code
-for this project: `app/tools/art/scenes.js` describes each scene as tonal shapes, and
+The site is set in Gloock (headlines), Newsreader (text) and Martian Mono (variant names), all open-licence and self-hosted. The engravings — the storks,
+the hand press, the loupe, the bound volumes — are drawn in code for this project:
+`app/tools/art/storks.js` builds the flying storks feather by feather in four wing
+positions, `app/tools/art/scenes.js` describes the other scenes as tonal shapes, and
 `app/tools/art/engraver.js` converts tone into swelling hatch lines the way a wood
-engraving does, then prints them to `app/public/art/*.webp`. No stock art, no AI image
-generation, no third-party illustrations.
+engraving does, then prints them to `app/public/art/*.webp`. No stock art and no
+third-party illustrations.
 
 ## Data and licences
 
@@ -186,7 +187,7 @@ in a population sample) alongside 4,970 variants of uncertain significance.
 ```sh
 cd app
 npm test     # 15 unit tests of the model (node --test, no browser)
-npm run e2e  # 18 browser tests of the real flows against a running server
+npm run e2e  # 21 browser tests of the real flows against a running server
 npm run shots # rewrites docs/*.png
 ```
 
@@ -223,9 +224,10 @@ Both suites pass against the dev server and the built bundle. See `RUN.md`.
 app/               static site (Vite, vanilla ES modules, no framework)
   src/model.js     the whole computation: pool, detection, outcomes, optimiser
   src/spots.js     the field of alleles, shared by the front page and the desk
-  src/paper.js     masthead, index rail and section furniture
+  src/sky.js       the storks: ten in formation, and one small flight per group
+  src/paper.js     top bar, coloured page openings and footer
   src/views/       eleven sections
-  src/styles/      paper.css (the newspaper), front.css, tools.css
+  src/styles/      paper.css (shared), front.css (the sky), tools.css
   public/data/     gnomAD + ClinVar derived files, one per gene
   public/art/      the engravings, printed from tools/art
   tools/art/       the drawing and engraving code

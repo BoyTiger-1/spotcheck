@@ -139,7 +139,10 @@ export default async function method({ root, panels }) {
   if (bands.length > 1) page.insertBefore(bands[1], bands[0]);
 
   function dumbbell(rows) {
-    const W = 920, H = 60 + rows.length * 34, m = { l: 230, r: 60, t: 28, b: 20 };
+    // on a phone each label sits above its own line, so nothing is shrunk
+    const phone = window.innerWidth < 760, step = phone ? 54 : 36;
+    const W = phone ? 350 : 1000, m = phone ? { l: 14, r: 56, t: 42, b: 8 } : { l: 260, r: 70, t: 28, b: 20 };
+    const H = m.t + 32 + rows.length * step;
     const x = (v) => m.l + v * (W - m.l - m.r);
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
@@ -155,12 +158,12 @@ export default async function method({ root, panels }) {
     };
     for (let i = 0; i <= 5; i++) {
       const v = i / 5;
-      el('line', { x1: x(v), x2: x(v), y1: m.t - 6, y2: H - m.b, stroke: 'rgba(16,28,58,0.14)' });
-      el('text', { x: x(v), y: m.t - 12, 'text-anchor': 'middle', class: 'axis' }, `${Math.round(v * 100)}%`);
+      el('line', { x1: x(v), x2: x(v), y1: 24, y2: H - m.b, stroke: 'rgba(16,28,58,0.14)' });
+      el('text', { x: x(v), y: 16, 'text-anchor': 'middle', class: 'axis' }, `${Math.round(v * 100)}%`);
     }
     rows.forEach((r, i) => {
-      const y = m.t + 14 + i * 34;
-      el('text', { x: 0, y: y + 4, class: 'axis strong' }, `${r.name} · ${REGISTRY_LABEL[r.pop]}`);
+      const y = m.t + 14 + i * step;
+      el('text', { x: 0, y: phone ? y - 14 : y + 4, class: 'axis strong' }, `${r.name} · ${REGISTRY_LABEL[r.pop]}`);
       el('line', { x1: x(Math.min(r.p1, r.o1)), x2: x(Math.max(r.p1, r.o1)), y1: y, y2: y, stroke: 'rgba(16,28,58,0.35)', 'stroke-width': 2 });
       el('circle', { cx: x(r.o1), cy: y, r: 5.5, fill: '#101c3a' });
       el('circle', { cx: x(r.p1), cy: y, r: 5.5, fill: '#e2382a' });

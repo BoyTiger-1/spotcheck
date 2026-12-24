@@ -23,22 +23,25 @@ feel in ten seconds instead of asking them to read a paper.
 ## What it does
 
 Spotcheck takes any panel of variants, in any of eight recessive-disease genes, and
-computes what it can actually see in each genetic ancestry group. It is laid out as a
-broadsheet newspaper — masthead, section tabs down the side, hand-drawn engravings,
-figures with captions — because the work is editorial: an illustrated front page that
-counts babies first and percentages second, then six sections that are real tools
-rather than feature cards. Each section prints on its own ground colour, and when you
-change a panel the figures visibly re-print.
+computes what it can actually see in each genetic ancestry group. The front page is a sky with ten large
+storks: ten babies born with the condition in one ancestry group. A stork with a bundle
+is a screen that finds a variant. A stork without one is a screen that finds nothing; it
+does not mean a baby lost.
 
-The front page opens on the flight: a sky full of storks, one group of birds per
-ancestry group, each bird carrying the babies expected over ten years in a real birth
-cohort. A stork flying empty is a baby whose screen comes back with nothing found. Under
-it sits the instrument — a field of rings, one
+It opens on cystic fibrosis, the published ACMG-23 panel and the East Asian group, and
+nine of the ten storks carry nothing. Switch to the same number of variants chosen for
+everyone and bundles appear on seven of them in flight, while the count in large type
+goes from 9 in 10 to 2 in 10. You can also add one variant at a time, or choose any of
+the eight groups to bring its flight forward. The cost is printed on the same screen: in
+the default birth mix the fairer panel misses 6.2 babies in total over ten years, against
+4.8.
+
+Under it sits the instrument: a field of rings, one
 per disease-causing allele, placed in proportion to how often that allele really
 occurs in that ancestry group. Rings struck in red are the ones the current panel
 finds. Load ACMG-23 and the East Asian column is almost entirely empty: 5.5% of the
 alleles there, against 87.7% in European-ancestry genomes and 98.7% in
-Ashkenazi-ancestry ones. Press "the same number, chosen for everyone" and the column
+Ashkenazi-ancestry ones. Press "Chosen for everyone" and the column
 fills to 61.3%.
 
 Ten more pages, grouped into five further sections, carry the job through to something
@@ -49,16 +52,16 @@ you can hand to a decision-maker:
 - **Pick the variants** — load a published panel, click variants on and off, watch every
   ancestry group move. Three read-outs: allele detection, the chance a screen sees at
   least one variant in an affected newborn, and the chance it sees both. A gold mark on
-  each bar shows what the same budget could reach there if it had been chosen for the
-  floor, and a ranked list says what to add next for the group currently worst served.
+  each bar shows what the same budget could reach there if it had been chosen for
+  everyone, and a ranked list says what to add next for the group currently worst served.
 - **Build a fairer panel** — grow a panel one variant at a time under two rules and compare
-  the curves. The cost of equity for CFTR: 64 variants to get every ancestry group above
-  80% allele detection if you choose for the floor, 80 variants if you add the commonest
+  the curves. What fairness costs for CFTR: 64 variants to get every ancestry group above
+  80% allele detection if you choose for everyone, 80 variants if you add the commonest
   alleles first.
 - **Babies missed each year** — your ancestry mix and your birth numbers turn percentages
   into children, drawn as the flight. The two ten-year counts stand side by side and
-  large: the babies your panel misses, against the babies a floor-first panel of the same
-  size would miss.
+  large: the babies your panel misses, against the babies the same number of
+  variants chosen for everyone would miss.
 - **Paste my own list** — paste the list your laboratory, state programme or class uses.
   HGVS, gnomAD ids and legacy names like `F508del`, `35delG` and `HbS` all parse, in the
   page; there is no server to send them to.
@@ -70,8 +73,8 @@ you can hand to a decision-maker:
   them.
 - **My saved work** — saved panels with what each reached, and a dated record of the work,
   linked back into the pages that produced it.
-- **Who is in the data** — why the gap exists. 73% of the chromosomes in the reference
-  database behind every panel come from European-ancestry genomes; the Middle Eastern
+- **Who is in the data** — why the gap exists. 76% of the chromosomes in the bundled gnomAD
+  extract come from non-Finnish European genomes; the Middle Eastern
   group is 0.4%. Plus where uncertain classifications pile up, gene by gene.
 - **How the maths works** — the arithmetic, the validation, and the list of things the tool
   cannot tell you.
@@ -113,22 +116,23 @@ An 80-point frontier over CFTR's 449 modelled variants takes about 70 ms, which 
 every curve is recomputed live instead of precomputed.
 
 The field of alleles is a canvas instrument shared by the front page and the panel desk,
-so an inner page still looks like the same product. Each ring is a deterministic
+so an inner page still looks like the same product, and every page opens on
+its section's colour with a picture leading. Each ring is a deterministic
 quantile of the real frequency distribution rather than a random draw, so the picture is
 reproducible and honest, and the field sizes its rings from the column width and then
 fills the frame with as many rows as fit.
 
 The engravings are drawn in code rather than sourced: `tools/art/scenes.js` describes
-each scene — the flying storks that carry the babies, the sky and rooftops they fly
-over, the chimney and nest, the iron hand press, the loupe over a card, the bound
-volumes — as tonal shapes with gradients, and `tools/art/engraver.js`
+each scene — the iron hand press, the loupe over a card, the bound volumes — as tonal shapes with gradients, and `tools/art/engraver.js`
 rasterises the tone, blurs a copy of it to bend the lines around the form, and converts
 the result into hatch lines that swell where the tone is dark and cross-hatch in the
-deepest shade, then prints them to WebP. There is no stock art and no generated imagery
-in the project.
+deepest shade, then prints them to WebP. The flying storks
+are built feather by feather in four wing positions, in `tools/art/storks.js`. There is no
+stock art in the project.
 
-Fifteen unit tests pin the arithmetic (including a hand-checkable toy gene) and eighteen
-Playwright tests drive the real flows in a headless browser: the budget slider lifting
+Fifteen unit tests pin the arithmetic (including a hand-checkable toy gene) and 21 Playwright
+tests drive the real flows in a headless browser: bundles appearing when the panel
+changes, adding and removing a variant by keyboard, the budget slider lifting
 the worst-served group, switching disease, walking the three questions through to a
 briefing, clicking a variant row, saving a panel and finding it in saved work, adopting
 a generated panel onto the desk, changing the births mix, parsing a pasted list and

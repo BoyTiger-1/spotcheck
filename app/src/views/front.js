@@ -1,4 +1,4 @@
-import { h, pct, popShort, popLabel, num } from '../ui.js';
+import { h, inText, pct, popShort, popLabel, num } from '../ui.js';
 import { art, jump, CAVEAT } from '../paper.js';
 import { loadGene } from '../data.js';
 import { SpotField } from '../spots.js';
@@ -34,7 +34,7 @@ export default async function front({ root, panels, index }) {
   const basePanel = () => panelFor(mode);
   const usual = () => (presetId ? 'published' : 'common');
   const variants = (n) => `${n} variant${n === 1 ? '' : 's'}`;
-  const panelName = () => (mode === 'published' ? `the published ${presetOf(presetId).name} panel`
+  const panelName = () => (mode === 'published' ? `the published panel, ${presetOf(presetId).name}`
     : mode === 'common' ? `the ${variants(size)} that are commonest overall`
     : mode === 'own' ? 'your own panel'
     : `${variants(size)} chosen for everyone`) + (added.length ? `, plus ${added.length}` : '');
@@ -74,7 +74,7 @@ export default async function front({ root, panels, index }) {
     strip.set(o.pops, d, group);
     deckN.replaceChildren(tenWords(d[group] ?? 0), h('small', {}, ' in 10'));
     deckL.replaceChildren(
-      `babies born with ${gene.disease.toLowerCase()} in the `, h('b', {}, popLabel(group)),
+      `babies born with ${inText(gene.disease)} in the `, h('b', {}, popLabel(group)),
       ' group get a screen that finds nothing, using ', h('b', {}, panelName()), '.');
 
     // the same panels, read as a birth cohort, so the trade-off stays in view
@@ -89,7 +89,7 @@ export default async function front({ root, panels, index }) {
       fair > was + 0.05
         ? `Fairer is not free: chosen for everyone, the same number of variants misses ${num(fair, 1)} in total, against ${num(was, 1)}.`
         : `Chosen for everyone, the same number of variants misses ${num(fair, 1)} in total, against ${num(was, 1)}.`,
-      ` ${CAVEAT}`);
+      ` Groups are gnomAD genetic ancestry groups, not races. ${CAVEAT}`);
 
     swapA.textContent = presetId ? `Published panel, ${presetOf(presetId).name}` : `Commonest ${size}`;
     swapA.setAttribute('aria-pressed', String(mode === usual()));

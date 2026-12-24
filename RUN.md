@@ -31,8 +31,8 @@ Pages, publish the contents of `app/dist`.
 ```sh
 cd app
 npm test           # 15 unit tests of the model (node --test, no browser)
-npm run e2e        # 15 browser tests; needs the dev or preview server running
-                   # (both the dev server and the built bundle pass all 15)
+npm run e2e        # 21 browser tests; needs the dev or preview server running
+                   # (both the dev server and the built bundle pass all 21)
 npm run shots      # rewrites the gallery in docs/ at 1440x900 and 390x844
 ```
 

@@ -38,6 +38,8 @@ export function s(tag, attrs = {}, ...kids) {
   return el;
 }
 
+/** A disease name inside a sentence: lower case, but MCAD, DFNB1 and Wilson keep theirs. */
+export const inText = (name) => (/^(Wilson|[A-Z]{2})/.test(name) ? name : name.toLowerCase());
 export const pct = (x, dp = 0) => `${(100 * x).toFixed(dp)}%`;
 export const popLabel = (id) => POPS.find((p) => p.id === id)?.label ?? id;
 export const popShort = (id) => POPS.find((p) => p.id === id)?.short ?? id;
@@ -83,10 +85,10 @@ export function detectionChart(d, pops, { mode = 'allele', compare = null, compa
 }
 
 /** Line chart with crosshair, used for the panel-size frontier. */
-export function lineChart({ series, xLabel, yLabel, width = 900, height = 340, xMax, yMax = 1, onHover, markers = [] }) {
+export function lineChart({ series, xLabel, yLabel, width = 640, height = 340, xMax, yMax = 1, onHover, markers = [] }) {
   // On a phone there is no room for labels beside the lines: go taller and use a legend.
   const compact = (window.innerWidth || 1440) < 820;
-  if (compact) { width = 480; height = 440; }
+  if (compact) { width = 350; height = 360; }
   // Series are named in a legend under the chart, so a long name can never be clipped.
   const m = compact ? { l: 42, r: 16, t: 18, b: 32 } : { l: 52, r: 18, t: 18, b: 34 };
   const W = width, H = height;

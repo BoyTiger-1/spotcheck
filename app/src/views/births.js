@@ -1,4 +1,4 @@
-import { h, pct, popLabel, popShort, num, tableView, download, toast } from '../ui.js';
+import { h, inText, pct, popLabel, popShort, num, tableView, download, toast } from '../ui.js';
 import { head, band, art } from '../paper.js';
 import { flock } from '../flock.js';
 import { ledeFlight } from '../sky.js';
@@ -109,7 +109,7 @@ export default async function birthsView({ root, panels, index }) {
   }
 
   root.append(h('div.page', {},
-    head({ title: 'Babies missed each year.', stand: `Set who you screen, and see how many ${gene.disease.toLowerCase()} screens find nothing.`, picture: sky.el }),
+    head({ title: 'Babies missed each year.', stand: `Set who you screen, and see how many ${inText(gene.disease)} screens find nothing.`, picture: sky.el }),
 
     h('div.toolbar', {},
       h('div.field.grow', {}, h('span', {}, 'Start from'),

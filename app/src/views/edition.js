@@ -1,4 +1,4 @@
-import { h, pct, popLabel, popShort, num, download, toast, detectionChart } from '../ui.js';
+import { h, inText, pct, popLabel, popShort, num, download, toast, detectionChart } from '../ui.js';
 import { head, band, art, DATELINE } from '../paper.js';
 import { loadGene } from '../data.js';
 import { state, note, setProgramme } from '../state.js';
@@ -29,9 +29,9 @@ export default async function edition({ root, panels, index }) {
 
   const letter = `${DATELINE}
 
-Subject: the ancestry blind spot in our ${gene.disease.toLowerCase()} screening panel
+Subject: the ancestry blind spot in our ${inText(gene.disease)} screening panel
 
-Our second-tier panel for ${gene.disease.toLowerCase()} carries ${size} variants. Measured against population allele frequencies from gnomAD v4.1.0, together with ClinVar classifications, that panel can see ${pct(d[pops.reduce((a, p) => ((d[p] ?? 0) > (d[a] ?? 0) ? p : a), pops[0])] ?? 0, 1)} of the disease-causing alleles carried in the best-served ancestry group and ${pct(d[worstPop] ?? 0, 1)} of those carried in ${popLabel(worstPop)} genomes.
+Our second-tier panel for ${inText(gene.disease)} carries ${size} variants. Measured against population allele frequencies from gnomAD v4.1.0, together with ClinVar classifications, that panel can see ${pct(d[pops.reduce((a, p) => ((d[p] ?? 0) > (d[a] ?? 0) ? p : a), pops[0])] ?? 0, 1)} of the disease-causing alleles carried in the best-served ancestry group and ${pct(d[worstPop] ?? 0, 1)} of those carried in ${popLabel(worstPop)} genomes.
 
 Across the birth mix we screen (${num(perYear)} births a year), that works out at about ${num(bNow.per100k * scale, 1)} affected babies a year — roughly ${num(bNow.per100k * scale * 10, 0)} over ten years — of whom about ${num(missNow * 10, 1)} would have a screen in which no variant is seen at all.
 

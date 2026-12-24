@@ -1,7 +1,6 @@
 # Spotcheck
 
-**Tagline:** Genetic screening panels find far less disease in some ancestry groups than
-others. Spotcheck measures the gap from public data — and builds a panel that closes it.
+**Tagline:** Screening panels find far less disease in some ancestry groups than others. Spotcheck measures that gap from public data, builds a fairer panel, and writes the briefing.
 
 ## Inspiration
 
@@ -24,40 +23,57 @@ feel in ten seconds instead of asking them to read a paper.
 ## What it does
 
 Spotcheck takes any panel of variants, in any of eight recessive-disease genes, and
-computes what it can actually see in each genetic ancestry group.
+computes what it can actually see in each genetic ancestry group. It is laid out as a
+broadsheet newspaper — masthead, index down the side, engraved cuts, figures with
+captions — because the work is editorial: a front page carrying the finding as its
+picture, then sections that are real tools rather than feature cards.
 
-The landing page is the instrument, not a picture of it. A field of dried blood spots
-fills the screen; each spot is one disease-causing allele, laid out in proportion to how
-often it really occurs in that group. Lit spots are the ones the panel finds. Load the
-ACMG-23 panel and the East Asian column stays almost entirely dark: 5.5% of the alleles
-there, against 87.7% in European-ancestry genomes.
+The front page is the instrument. A field of rings fills the right-hand column, one
+ring per disease-causing allele, placed in proportion to how often that allele really
+occurs in that ancestry group. Rings struck in red are the ones the current panel
+finds. Load ACMG-23 and the East Asian column is almost entirely empty: 5.5% of the
+alleles there, against 87.7% in European-ancestry genomes and 98.7% in
+Ashkenazi-ancestry ones. Press "the same number, chosen for everyone" and the column
+fills to 61.3%.
 
-Then it lets you fix it. Seven more pages:
+Ten more sections carry the job through to something you can hand to a decision-maker:
 
-- **Panel lab** — load a published panel, click variants on and off, watch every
+- **Set the edition** — three questions (which condition, whose babies, what budget)
+  and every page is about that programme. About thirty seconds, no account.
+- **The panel desk** — load a published panel, click variants on and off, watch every
   ancestry group move. Three read-outs: allele detection, the chance a screen sees at
-  least one variant in an affected newborn (the result programmes act on), and the
-  chance it sees both. It also ranks what to add next for whichever group is currently
-  worst served.
-- **Build a panel** — grow a panel one variant at a time by two rules, commonest-first
-  and equity-first, and compare the curves. It reports the cost of equity: 64 variants
-  to get every ancestry group above 80% allele detection if you choose for the floor,
-  80 variants if you add the commonest alleles first.
-- **Births** — set the ancestry mix of babies a programme screens and the detection
-  rates become counts: affected newborns per 100,000, and how many of them would have a
-  screen that finds nothing.
-- **Reference data** — why the gap exists. 73% of the chromosomes in the reference
+  least one variant in an affected newborn, and the chance it sees both. A gold mark on
+  each bar shows what the same budget could reach there if it had been chosen for the
+  floor, and a ranked list says what to add next for the group currently worst served.
+- **Composing room** — grow a panel one variant at a time under two rules and compare
+  the curves. The cost of equity for CFTR: 64 variants to get every ancestry group above
+  80% allele detection if you choose for the floor, 80 variants if you add the commonest
+  alleles first.
+- **The births column** — your ancestry mix and your birth numbers turn percentages into
+  children: affected births per 100,000, and how many of them get a screen that finds
+  nothing, drawn as one ring per baby.
+- **Your own panel** — paste the list your laboratory, state programme or class uses.
+  HGVS, gnomAD ids and legacy names like `F508del`, `35delG` and `HbS` all parse, in the
+  page; there is no server to send them to.
+- **Side by side** — pin two panels, published or generated or pasted or saved, and print
+  the difference group by group.
+- **Your edition** — a one-page printable briefing and a plain-text letter to the
+  programme director, written from the live numbers, with the limits travelling inside
+  them.
+- **Back issues** — saved panels with what each reached, and a dated record of the work,
+  linked back into the pages that produced it.
+- **Reference desk** — why the gap exists. 73% of the chromosomes in the reference
   database behind every panel come from European-ancestry genomes; the Middle Eastern
-  group is 0.4%.
-- **Your panel** — paste the list your laboratory, state programme or class uses.
-  HGVS, gnomAD ids and legacy names like `F508del`, `35delG` and `HbS` all parse. It is
-  read in the page; there is no server to send it to.
-- **Saved** and **Method** — panels kept in the browser, and the full arithmetic,
-  validation and limits.
+  group is 0.4%. Plus where uncertain classifications pile up, gene by gene.
+- **Method & limits** — the arithmetic, the validation, and the list of things the tool
+  cannot tell you.
 
-The headline result: 23 variants chosen from the same public data to lift the
-worst-served group reach 61.3% there, against ACMG-23's 5.5%, while European-ancestry
-detection falls only from 87.7% to 79.8%.
+**The trade-off it refuses to hide.** Raising the floor is not free. In a diverse birth
+mix, ACMG-23 leaves about 1.04 affected babies per 100,000 births with a screen that
+finds nothing; a floor-first panel of the same size leaves about 1.06 — far better for
+the worst-served group, slightly worse for the largest one. The gap narrows while the
+total barely moves. Which of those to minimise is a policy choice, not an arithmetic
+one, and the briefing prints both numbers.
 
 Spotcheck is a research and teaching tool. It does not diagnose anyone, it is not
 medical advice, and it says nothing about any individual person.
@@ -65,7 +81,7 @@ medical advice, and it says nothing about any individual person.
 ## How we built it
 
 A static site: Vite, vanilla ES modules, no framework, hash routing, everything
-client-side so it hosts anywhere.
+client-side so it hosts anywhere. Eleven routes, each lazily loaded.
 
 The data came from the public gnomAD GraphQL API: joint exome-plus-genome allele counts
 per genetic ancestry group for eight genes on real screening panels (CFTR, HBB, PAH,
@@ -88,15 +104,28 @@ of exchange moves that test every panel member against every variant not on the 
 An 80-point frontier over CFTR's 449 modelled variants takes about 70 ms, which is why
 every curve is recomputed live instead of precomputed.
 
-The blood-spot field is a canvas instrument shared by every page, so an inner page still
-looks like the same product. Each spot is a deterministic quantile of the real frequency
-distribution rather than a random draw, so the picture is reproducible and honest.
+The field of alleles is a canvas instrument shared by the front page and the panel desk,
+so an inner page still looks like the same product. Each ring is a deterministic
+quantile of the real frequency distribution rather than a random draw, so the picture is
+reproducible and honest, and the field sizes its rings from the column width and then
+fills the frame with as many rows as fit.
 
-Fifteen unit tests pin the arithmetic (including a hand-checkable toy gene) and eleven
-Playwright tests drive the real flows in a headless browser: the slider changing the
-read-out, clicking a variant row, switching gene, saving and reopening a panel from a
-share link, parsing a pasted list, changing the births mix, keyboard order and no
-horizontal overflow at 390 px.
+The engravings are drawn in code rather than sourced: `tools/art/scenes.js` describes
+each scene — the storks, the chimney and nest, the iron hand press, the loupe over a
+card, the bound volumes — as tonal shapes with gradients, and `tools/art/engraver.js`
+rasterises the tone, blurs a copy of it to bend the lines around the form, and converts
+the result into hatch lines that swell where the tone is dark and cross-hatch in the
+deepest shade, then prints them to WebP. There is no stock art and no generated imagery
+in the project.
+
+Fifteen unit tests pin the arithmetic (including a hand-checkable toy gene) and fifteen
+Playwright tests drive the real flows in a headless browser: the budget slider lifting
+the worst-served group, switching disease, walking the three questions through to a
+briefing, clicking a variant row, saving a panel and finding it in back issues, adopting
+a generated panel onto the desk, changing the births mix, parsing a pasted list and
+reporting the junk, the comparison table, the letter, the working record, a share link
+reopening the same panel, keyboard access, and no horizontal overflow on any of the
+eleven routes at 390 px.
 
 ## Challenges we ran into
 
@@ -120,9 +149,19 @@ small panel sizes several groups sit at zero and every candidate ties. Adding
 proportional fairness as the tie-break, and then exchange moves, fixed it. A unit test
 on a five-variant toy gene checks the optimiser picks the variant I can verify by hand.
 
-**Density on a phone.** A page built around a wide field of spots and several tables
-wanted to overflow at 390 px in half a dozen different ways. The browser test that
-measures document overflow on every route found all of them.
+**Density on a phone.** A page built around a wide field of rings and several tables
+wanted to overflow at 390 px in half a dozen different ways — the worst was the section
+index, which laid itself out as one long row and pushed the whole document sideways by
+about a thousand pixels. The browser test that measures document overflow on every route
+found all of them, and the fix was making every grid column `minmax(0, …)` and giving
+the index its own clipped scroller.
+
+**Finding out that equity can cost total yield.** Partway through I checked the births
+arithmetic for a diverse mix and the floor-first panel missed *slightly more* babies in
+total than the published one. It is real: lifting the smallest group costs a little
+detection in the largest, and the largest contributes most of the affected births. The
+honest response was to put both numbers on the briefing and name the choice, rather than
+report the flattering one. That is now one of the most useful things the tool says.
 
 ## Accomplishments that we're proud of
 
@@ -137,9 +176,11 @@ That a student project can take two public datasets and reproduce the equity gap
 registry study measured — then go one step further and show what a better panel of the
 same size looks like — is the part I did not expect to work.
 
-I am also proud that it is a finished product rather than a demo: eight routes, your own
-data, saved work, share links, CSV export, a printable page, empty and error states, and
-a method page that lists what the tool cannot tell you.
+I am also proud that it is a finished product rather than a demo: eleven sections, your
+own data, saved work and a dated working record, share links, CSV export, printable
+pages, a letter, kind empty and error states, and a method page that lists what the tool
+cannot tell you. And that the drawings are written in code — a small engraving engine
+that turns tone into swelling hatch lines — rather than pulled from a stock library.
 
 ## What we learned
 
@@ -169,7 +210,7 @@ changes the question from "which variants" to "when do you stop testing".
 
 ## Built with
 
-javascript, vite, html5, css3, canvas, svg, gnomad-graphql-api, clinvar, playwright, node.js, hanken-grotesk, martian-mono, github-pages
+javascript, vite, html5, css3, canvas, svg, gnomad-graphql-api, clinvar, playwright, node.js, gloock, newsreader, martian-mono, github-pages
 
 ## References
 
@@ -199,5 +240,5 @@ javascript, vite, html5, css3, canvas, svg, gnomad-graphql-api, clinvar, playwri
    2019;21(4):790–797. doi:10.1038/s41436-018-0273-4
 
 Data: gnomAD v4.1.0 (free use, no restrictions on re-use) and ClinVar release
-2026-10-11 (US public domain). Fonts: Hanken Grotesk and Martian Mono, SIL Open Font
-License. Project code: MIT.
+2026-10-11 (US public domain). Fonts: Gloock, Newsreader and Martian Mono, SIL Open Font
+License. Project code and drawings: MIT.

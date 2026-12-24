@@ -1,17 +1,21 @@
-# Spotcheck
+# Spotcheck — the screening gazette
 
 **Who does your genetic screening panel miss?**
 
-Newborn screening and carrier screening mostly work by testing a fixed list of
-variants. Those lists were drawn up where the data was, and the data was mostly
-European. Spotcheck measures the consequence from public data: for any panel, in any of
-eight recessive-disease genes, it computes how much of the disease it can actually see
-in each genetic ancestry group — and then builds a panel of the same size that works for
-everyone.
+Newborn and carrier screening mostly work by testing a fixed list of variants. Those
+lists were drawn up where the data was, and the data was mostly European. Spotcheck
+measures the consequence from public data: for any panel, in any of eight
+recessive-disease genes, it computes how much of the disease that panel can actually
+see in each genetic ancestry group — then builds a panel of the same size that lifts
+whoever is worst served, and writes the briefing you would hand to the person who
+decides.
 
-Everything runs in the browser. There is no server, no account and nothing to upload.
+It is laid out as a broadsheet newspaper, because that is what the work is: a front
+page with the finding as its picture, then sections that are real tools. Everything
+runs in the browser. No server, no account, nothing to upload, no individual's genetic
+data anywhere in it.
 
-![Spotcheck landing page](docs/screens/home-fold-1440.png)
+![The front page](docs/01-front.png)
 
 ## The finding, in one line
 
@@ -21,24 +25,37 @@ carried by East Asian-ancestry genomes. Twenty-three variants chosen from the sa
 public data to lift the worst-served group reach **61.3%** there, and still hold
 **79.8%** in European genomes.
 
-## What you can do with it
+![The same budget, chosen for everyone](docs/02-the-same-23-for-everyone.png)
 
-| Page | What it does |
+## Eleven sections, one job
+
+| Section | What you do there |
 |---|---|
-| Landing | A field of blood spots, one per disease allele, laid out in proportion to real frequencies. Switch panels or drag a size slider and watch which alleles go dark. |
-| Panel lab | Load a published panel, add and drop variants, see every ancestry group move. Three read-outs: allele detection, chance of seeing ≥1 variant in an affected newborn, chance of seeing both. Export CSV, save, share by link. |
-| Build a panel | Grow a panel one variant at a time by two rules — commonest-first and equity-first — and compare the curves. Shows the "cost of equity": how many variants each method needs before every group clears a floor. |
-| Births | Set the ancestry mix of the babies a programme screens and get affected births per 100,000 and how many of them a panel would miss entirely. Printable. |
-| Reference data | Why the gap exists: who is actually in gnomAD, and where uncertain classifications pile up. |
-| Your panel | Paste your own variant list — HGVS, gnomAD ids or legacy names like `F508del`, `35delG`, `HbS`. Parsed and scored in the page. |
-| Saved | Panels kept in this browser, reopenable and shareable. |
-| Method | The arithmetic, the validation against an independent registry study, and the limits. |
+| **Front page** | The field of alleles, one ring each, in proportion to how often they really occur. Switch disease, switch panel, drag the budget, watch groups go dark. A returning visitor gets a "where you left off" line. |
+| **Set the edition** | Three questions — which condition, whose babies, what budget — and every other page is about your programme. Takes about half a minute. |
+| **The panel desk** | Load a published panel, add and drop variants, see every group move. Ranked "what to add next" for the group currently worst served. Save, share by link, export CSV. |
+| **Composing room** | Grow a panel one variant at a time under two rules, commonest-first and floor-first, and read the cost of equity. Adopt the result onto the desk. |
+| **The births column** | Your ancestry mix and your birth numbers turn detection rates into children: affected births, and how many get a screen that finds nothing. Printable. |
+| **Your own panel** | Paste the list your laboratory, state programme or class uses. HGVS, gnomAD ids and legacy names (`F508del`, `35delG`, `HbS`) all parse, in the page. |
+| **Side by side** | Pin two panels — published, generated, pasted or saved — and print the difference group by group. |
+| **Your edition** | A one-page briefing and a plain-text letter to the programme director, both carrying the limits with them. |
+| **Back issues** | Saved panels with what each reached, and a dated record of your work, with links back into it. |
+| **Reference desk** | Why the gap exists: who is actually in the database, and where uncertain classifications pile up. |
+| **Method & limits** | The arithmetic, the validation against an independent registry study, and what the tool cannot tell you. |
+
+| The panel desk | The composing room |
+|---|---|
+| ![Panel desk](docs/03-panel-desk.png) | ![Composing room](docs/04-composing-room.png) |
+
+| The births column | Your edition |
+|---|---|
+| ![Births](docs/05-births-column.png) | ![Edition](docs/07-your-edition.png) |
 
 ## The computation
 
 For an ancestry group *p*, the modelled disease allele pool is the sum of allele
-frequencies of every variant ClinVar calls pathogenic or likely pathogenic with at least
-one review star:
+frequencies of every variant ClinVar calls pathogenic or likely pathogenic with at
+least one review star:
 
 ```
 q(p) = Σ_v AF(v, p)
@@ -51,11 +68,11 @@ affected births are `q²`, both under Hardy–Weinberg within the group.
 
 Panel design is the interesting half. **Commonest-first** adds the variant with the
 highest mean frequency across groups, which is how panels have historically grown.
-**Equity-first** is a greedy maximin search: at each step it adds the variant that
+**Floor-first** is a greedy maximin search: at each step it adds the variant that
 leaves the worst-served group highest, breaking ties by the sum of log detection rates
-(proportional fairness) and then by total detection, followed by two rounds of
-exchange moves testing every panel member against every variant not on the panel. An
-80-variant frontier over CFTR's 449 modelled variants computes in about 70 ms, so every
+(proportional fairness) and then by total detection, followed by two rounds of exchange
+moves testing every panel member against every variant not on the panel. Both
+80-variant frontiers over CFTR's 449 modelled variants compute in about 0.1 s, so every
 curve in the app is recomputed live rather than stored.
 
 Variants that are not single disease-causing alleles are handled explicitly rather than
@@ -65,12 +82,24 @@ others) are excluded from the pool by default with a visible switch to include t
 Without that handling the model gives a European CF carrier frequency of about 1 in 8,
 which is wrong by a factor of three.
 
+## The trade-off the tool refuses to hide
+
+Raising the floor is not free. In a diverse birth mix (30% European, 22% African, 25%
+Admixed American, 12% East Asian, 7% South Asian ancestry), cystic fibrosis affects
+about 16.6 births per 100,000. ACMG-23 leaves about 1.04 of those per 100,000 with a
+screen that finds nothing; a floor-first panel of the same size leaves about 1.06 — it
+finds far more of the worst-served group and slightly less of the largest one, so the
+*gap* narrows while the *total* barely moves or rises.
+
+Which of those a programme should minimise is a policy choice, not an arithmetic one.
+Spotcheck prints both numbers on the briefing and says so in the letter.
+
 ## Does it agree with reality?
 
 The model never sees patient data, so a patient study is a fair test. McGarry et al.
 (2023) genotyped 46,729 people with cystic fibrosis in the CF Foundation Patient
-Registry and published what each panel detected, by race and ethnicity. Predicting those
-sixteen published figures from population allele frequencies alone:
+Registry and published what each panel detected, by race and ethnicity. Predicting
+those sixteen published figures from population allele frequencies alone:
 
 | Panel | Registry group | Ancestry group used | Predicted ≥1 | Observed ≥1 |
 |---|---|---|---|---|
@@ -96,6 +125,8 @@ about 11% against an observed 56.2%. One census label covers ancestries whose CF
 allele pools barely overlap, which is the clearest demonstration in the tool that race
 and genetic ancestry are different things.
 
+![Method and limits](docs/11-method-and-limits.png)
+
 ## Limits
 
 - gnomAD is a population reference, not a disease cohort; severe alleles are slightly
@@ -111,10 +142,22 @@ and genetic ancestry are different things.
 - Real screening is more than a panel: immunoreactive trypsinogen cut-offs, sweat
   chloride, reflex sequencing and repeat testing all change a programme's true
   sensitivity.
+- Maximin is one definition of fairness among several, and it can trade total yield for
+  a narrower gap (see above).
 - gnomAD ancestry groups are genetic ancestry groups inferred from genomes. They are not
   races, they do not map onto census categories, and no individual "is" a group.
 - **Spotcheck is a research and teaching tool. It does not diagnose anyone, is not
   medical advice, and says nothing about any individual person.**
+
+## Design and drawings
+
+The newspaper is set in Gloock (masthead and headlines), Newsreader (text) and Martian
+Mono (figures and labels), all open-licence and self-hosted. The engravings — the
+storks, the chimney, the hand press, the loupe, the bound volumes — are drawn in code
+for this project: `app/tools/art/scenes.js` describes each scene as tonal shapes, and
+`app/tools/art/engraver.js` converts tone into swelling hatch lines the way a wood
+engraving does, then prints them to `app/public/art/*.webp`. No stock art, no AI image
+generation, no third-party illustrations.
 
 ## Data and licences
 
@@ -127,13 +170,23 @@ and genetic ancestry are different things.
   Information and is in the public domain.
 - **Published panel compositions** (ACMG-23 and the single-variant panels) are variant
   lists quoted from the open-access papers cited below, not datasets.
-- Fonts: Hanken Grotesk and Martian Mono, both SIL Open Font License, self-hosted via
-  `@fontsource-variable`.
-- Spotcheck's own code and derived data files: MIT, see `LICENSE`.
+- Fonts: Gloock, Newsreader and Martian Mono, all SIL Open Font License, self-hosted.
+- Spotcheck's own code, drawings and derived data files: MIT, see `LICENSE`.
 
 Coverage in the bundled data: 8 genes, 1,847 pathogenic or likely pathogenic variants
 with a gnomAD record, out of 4,803 such ClinVar records (the rest have never been seen
 in a population sample) alongside 4,970 variants of uncertain significance.
+
+## Tests
+
+```sh
+cd app
+npm test     # 15 unit tests of the model (node --test, no browser)
+npm run e2e  # 15 browser tests of the real flows against a running server
+npm run shots # rewrites docs/*.png
+```
+
+Both suites pass against the dev server and the built bundle. See `RUN.md`.
 
 ## References
 
@@ -163,25 +216,20 @@ in a population sample) alongside 4,970 variants of uncertain significance.
 ## Repository
 
 ```
-app/            static site (Vite, vanilla ES modules, no framework)
-  src/model.js  the whole computation: pool, detection, outcomes, optimiser
-  src/spots.js  the blood-spot instrument used on every page
-  src/views/    eight routes
-  public/data/  gnomAD + ClinVar derived files, one per gene
-  tests/        unit tests, browser tests, screenshot script
-research/       the fetch and build scripts that produced public/data, and validation
-docs/screens/   every page at 1440×900, 1920×1080 and 390×844
+app/               static site (Vite, vanilla ES modules, no framework)
+  src/model.js     the whole computation: pool, detection, outcomes, optimiser
+  src/spots.js     the field of alleles, shared by the front page and the desk
+  src/paper.js     masthead, index rail and section furniture
+  src/views/       eleven sections
+  src/styles/      paper.css (the newspaper), front.css, tools.css
+  public/data/     gnomAD + ClinVar derived files, one per gene
+  public/art/      the engravings, printed from tools/art
+  tools/art/       the drawing and engraving code
+  tests/           unit tests, browser tests, gallery script
+research/          the fetch and build scripts that produced public/data, and validation
+docs/              gallery images, PRODUCT.md, BUSINESS.md, FIRST_RUN.md
 ```
 
-See `RUN.md` to run it, `DEVPOST.md` for the submission write-up and `IDEA.md` for the
-eight candidate ideas and the prior-art search.
-
-## Screens
-
-| Panel lab | Build a panel |
-|---|---|
-| ![Panel lab](docs/screens/lab-fold-1440.png) | ![Build a panel](docs/screens/design-fold-1440.png) |
-
-| Births | Reference data |
-|---|---|
-| ![Births](docs/screens/births-fold-1440.png) | ![Reference data](docs/screens/reference-fold-1440.png) |
+See `RUN.md` to run it, `DEVPOST.md` for the submission write-up, `IDEA.md` for the
+eight candidate ideas and the prior-art search, and `docs/PRODUCT.md` for the job this
+is built around.

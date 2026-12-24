@@ -1,5 +1,6 @@
 import { h, pct, popLabel, detectionChart, toast, download } from '../ui.js';
 import { head, band, art } from '../paper.js';
+import { ledeFlight } from '../sky.js';
 import { loadGene } from '../data.js';
 import { state, setPanel, note, savePanel, pinCompare } from '../state.js';
 import { parsePanel, detection, buildPanel, outcomes, MAIN_POPS } from '../model.js';
@@ -25,6 +26,7 @@ export default async function yours({ root, panels, index, go }) {
   const opt = { ...state.opt, pops: state.opt.pops?.length ? state.opt.pops : MAIN_POPS };
   const area = h('textarea.code', { rows: '14', spellcheck: 'false', 'aria-label': 'Your variant list', oninput: () => read() });
   const out = h('div');
+  const sky = ledeFlight();
 
   function read() {
     const { matched, unmatched } = parsePanel(area.value, gene, panels.legacy[gene.gene] || {});
@@ -39,15 +41,16 @@ export default async function yours({ root, panels, index, go }) {
     const d = detection(gene, panel, opt);
     const pops = opt.pops;
     const worst = pops.reduce((a, p) => ((d[p] ?? 0) < (d[a] ?? 1) ? p : a), pops[0]);
+    sky.set(worst, d[worst] ?? 0, gene.disease);
     const fair = buildPanel(gene, Math.max(1, panel.length), 'maximin', opt);
     const dFair = detection(gene, fair, opt);
-    out.replaceChildren(
+    out.replaceChildren(...[
       h('div.stats', {},
         st(String(matched.length), `variants read in ${gene.gene}`),
         st(String(unmatched.length), 'lines not recognised', unmatched.length ? 'bad' : ''),
         st(pct(d[worst] ?? 0, 1), `found in ${popLabel(worst)} genomes`, 'bad'),
-        st(pct(Math.min(...pops.map((p) => dFair[p] ?? 0)), 1), 'what the same number chosen for the floor would reach', 'good')),
-      h('div', { style: { marginTop: '22px' } }, detectionChart(d, pops, { compare: dFair, compareName: 'same size, chosen for the floor' })),
+        st(pct(Math.min(...pops.map((p) => dFair[p] ?? 0)), 1), 'what the same number chosen for everyone would reach', 'good')),
+      h('div', { style: { marginTop: '22px' } }, detectionChart(d, pops, { compare: dFair, compareName: 'same size, chosen for everyone' })),
       unmatched.length ? h('div.boxout.warn', { style: { marginTop: '18px' } },
         h('h3', {}, 'Not recognised'),
         h('p.meta', {}, unmatched.slice(0, 40).join(' · ')),
@@ -62,13 +65,11 @@ export default async function yours({ root, panels, index, go }) {
         } }, 'Save and pin for comparison'),
         h('button.btn.btn-ghost', { type: 'button', onclick: () => download(`spotcheck-${gene.gene}-read.csv`,
           ['variant,protein,clinvar,' + opt.pops.map((p) => `af_${p}`).join(',')]
-            .concat(matched.map((v) => [v.c, v.p || '', v.sig, ...opt.pops.map((p) => (v.af[p] ?? 0).toExponential(4))].join(','))).join('\n')) }, 'CSV')) : null);
+            .concat(matched.map((v) => [v.c, v.p || '', v.sig, ...opt.pops.map((p) => (v.af[p] ?? 0).toExponential(4))].join(','))).join('\n')) }, 'CSV')) : null].filter(Boolean));
   }
 
   root.append(h('div.page', {},
-    head({ kicker: 'Your list, read and checked', title: 'Set your list in type.',
-      stand: 'Paste the panel you actually use. It is parsed and scored inside this page: there is no server to send it to, and nothing is stored unless you save it.',
-      aside: `Reading against ${gene.gene} — ${gene.disease}. Change the gene below to read a different list.` }),
+    head({ title: 'Check the panel you use.', stand: 'Paste your list. It is read and scored in this page and never uploaded.', picture: sky.el }),
     h('div.toolbar', {},
       h('label.field', {}, h('span', {}, 'Read against'),
         h('select', { onchange: async (e) => { gene = await loadGene(e.target.value); area.value = example(); read(); } },

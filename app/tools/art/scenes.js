@@ -1,3 +1,4 @@
+import { flyer, parcel } from './storks.js';
 // The drawings, as tones and inks. Everything here is original line art.
 const RED = '#d8402f', YEL = '#f2b632', TEAL = '#4fa3a5', SKY = '#8cc4cf', WHITE = '#fbfaf4', INK = '#20243a', ROSE = '#e98f7d', GRN = '#6fa06a';
 let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647); const R = (a, b) => a + (b - a) * rnd();
@@ -86,6 +87,7 @@ const hill = (d, c, t = 0.3, a = -6) => ({ a, p: 4, warp: 30, soft: 16, outline:
 const reeds = (xs, base, hh) => ({ outline: 0, shapes: xs.flatMap((x) => { const h = R(hh * 0.5, hh), l = R(-16, 16); return [{ d: `M${x},${base}Q${x},${base - h * 0.6} ${x + l},${base - h}`, line: 2.4, tone: 1 }, ...(rnd() < 0.4 ? [{ d: `M${x + l},${base - h}l${l / 9},-24`, line: 7, tone: 1 }] : [])]; }) });
 
 export const scenes = {
+  fly0: () => flyer(0), fly1: () => flyer(1), fly2: () => flyer(2), fly3: () => flyer(3), parcel,
   // Front page: morning over the town, with room in the sky for the washing line of cards.
   town: () => { seed = 11; return { w: 1600, h: 760, layers: [
     ...sun(1120, 300, 150, 1600, 760),

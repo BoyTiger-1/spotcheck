@@ -1,6 +1,7 @@
 import { h, pct, popLabel, popShort, detectionChart, num } from '../ui.js';
 import { head, band, art } from '../paper.js';
 import { flock, perStorkFor } from '../flock.js';
+import { ledeFlight } from '../sky.js';
 import { loadGene } from '../data.js';
 import { state, pinCompare, unpinCompare, note } from '../state.js';
 import { decodePanel, detection, outcomes, buildPanel, births, normaliseMix, MAIN_POPS } from '../model.js';
@@ -14,7 +15,7 @@ export default async function compare({ root, panels, index }) {
     const list = [];
     for (const p of panels.presets[gene.gene] || []) list.push({ id: `pub:${p.id}`, name: p.name, panel: p.variants.filter((c) => gene.variants.some((v) => v.c === c)) });
     list.push({ id: 'now', name: `The panel on your desk (${state.panel.length})`, panel: state.panel });
-    for (const k of [10, 23, 40]) list.push({ id: `fair:${k}`, name: `${k} chosen for the floor`, panel: buildPanel(gene, k, 'maximin', opt) });
+    for (const k of [10, 23, 40]) list.push({ id: `fair:${k}`, name: `${k} chosen for everyone`, panel: buildPanel(gene, k, 'maximin', opt) });
     for (const k of [10, 23, 40]) list.push({ id: `com:${k}`, name: `${k} commonest first`, panel: buildPanel(gene, k, 'frequency', opt) });
     for (const s of state.saved.filter((s) => s.gene === gene.gene)) list.push({ id: `saved:${s.id}`, name: `Saved — ${s.name}`, panel: decodePanel(s.code, gene) });
     return list.filter((o) => o.panel.length);
@@ -23,6 +24,7 @@ export default async function compare({ root, panels, index }) {
   let left = opts.find((o) => o.id.startsWith('pub:'))?.id || opts[0]?.id;
   let right = opts.find((o) => o.id === 'fair:23')?.id || opts[opts.length - 1]?.id;
   const out = h('div');
+  const skies = [ledeFlight(), ledeFlight()];
 
   const panelOf = (id) => opts.find((o) => o.id === id) || opts[0];
 
@@ -35,6 +37,9 @@ export default async function compare({ root, panels, index }) {
     const scale = (state.programme.births || 50000) / 1e5;
     const worstA = Math.min(...pops.map((p) => dA[p] ?? 0)), worstB = Math.min(...pops.map((p) => dB[p] ?? 0));
     const rows = pops.map((p) => ({ p, a: dA[p] ?? 0, b: dB[p] ?? 0 })).sort((x, y) => (y.b - y.a) - (x.b - x.a));
+    // the same ten babies, in the group the left-hand panel serves worst
+    const low = pops.reduce((m, p) => ((dA[p] ?? 0) < (dA[m] ?? 0) ? p : m), pops[0]);
+    [[A, dA], [B, dB]].forEach(([P, d], i) => skies[i].set(low, d[low] ?? 0, gene.disease, `${popLabel(low)}, ${P.name}`));
     // both flights are drawn to one scale, so the two pictures can be compared
     const per = perStorkFor(Math.max(bA.per100k, bB.per100k) * scale * 10, 40);
 
@@ -79,9 +84,7 @@ export default async function compare({ root, panels, index }) {
     h('select', { onchange: (e) => onchange(e.target.value) }, opts.map((o) => h('option', { value: o.id, selected: o.id === value ? true : null }, o.name))));
 
   root.append(h('div.page', {},
-    head({ kicker: `Compare two panels · ${gene.disease}`, title: 'Two panels, one page.',
-      stand: 'The argument for changing a panel is a comparison. Put the list you use beside the list the data suggests, and print the difference.',
-      aside: `Comparing within ${gene.gene}. Change the gene on the panel desk and come back.` }),
+    head({ title: 'Two panels, the same babies.', stand: `Put the ${gene.disease.toLowerCase()} list you use beside the one the data suggests.`, picture: h('div.twoskies', {}, skies.map((x) => x.el)) }),
     h('div.toolbar', {},
       picker(left, (v) => { left = v; paint(); }, 'Left-hand panel'),
       picker(right, (v) => { right = v; paint(); }, 'Right-hand panel'),

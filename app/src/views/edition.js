@@ -31,11 +31,11 @@ export default async function edition({ root, panels, index }) {
 
 Subject: the ancestry blind spot in our ${gene.disease.toLowerCase()} screening panel
 
-Our second-tier panel for ${gene.disease.toLowerCase()} carries ${size} variants. Measured against population allele frequencies from gnomAD v4.1.0, together with ClinVar classifications, that panel can see ${pct(d[pops.reduce((a, p) => ((d[p] ?? 0) > (d[a] ?? 0) ? p : a), pops[0])] ?? 0, 1)} of the disease-causing alleles carried in the best-served ancestry group and ${pct(d[worstPop] ?? 0, 1)} of those carried in ${popLabel(worstPop).toLowerCase()} genomes.
+Our second-tier panel for ${gene.disease.toLowerCase()} carries ${size} variants. Measured against population allele frequencies from gnomAD v4.1.0, together with ClinVar classifications, that panel can see ${pct(d[pops.reduce((a, p) => ((d[p] ?? 0) > (d[a] ?? 0) ? p : a), pops[0])] ?? 0, 1)} of the disease-causing alleles carried in the best-served ancestry group and ${pct(d[worstPop] ?? 0, 1)} of those carried in ${popLabel(worstPop)} genomes.
 
 Across the birth mix we screen (${num(perYear)} births a year), that works out at about ${num(bNow.per100k * scale, 1)} affected babies a year — roughly ${num(bNow.per100k * scale * 10, 0)} over ten years — of whom about ${num(missNow * 10, 1)} would have a screen in which no variant is seen at all.
 
-A panel of the same size, chosen from the same public data to lift whichever ancestry group is worst served, reaches ${pct(Math.min(...pops.map((p) => dFair[p] ?? 0)), 1)} in that group. Over the same ten years it would leave about ${num(missFair * 10, 1)} babies undetected in total, and about ${fine(worstFair * 10)} rather than ${fine(worstNow * 10)} in ${popLabel(worstPop).toLowerCase()}-ancestry babies.${diff >= 0 ? '' : ' Note that this trades detection in the largest group for detection in the worst-served one: the total can rise while the gap narrows, and which to minimise is a policy decision.'}
+A panel of the same size, chosen from the same public data to lift whichever ancestry group is worst served, reaches ${pct(Math.min(...pops.map((p) => dFair[p] ?? 0)), 1)} in that group. Over the same ten years it would leave about ${num(missFair * 10, 1)} babies undetected in total, and about ${fine(worstFair * 10)} rather than ${fine(worstNow * 10)} in ${popLabel(worstPop)}-ancestry babies.${diff >= 0 ? '' : ' Note that this trades detection in the largest group for detection in the worst-served one: the total can rise while the gap narrows, and which to minimise is a policy decision.'}
 
 The five variants that would most improve the worst-served group now are ${nb.rows.slice(0, 5).map((r) => r.v.c).join(', ')}.
 
@@ -44,15 +44,12 @@ This is a desk calculation from public population data. It uses no patient data 
 Prepared with Spotcheck (gnomAD v4.1.0, ClinVar 2026-10-11).`;
 
   root.append(h('div.page', {},
-    head({ kicker: 'A briefing and a letter', title: 'One page to hand to someone else.',
-      stand: 'Everything you have set, written out as a briefing you can print, plus a letter you can send. Numbers come from the same arithmetic as the rest of the paper.',
-      aside: `Built from: ${gene.gene} · ${size}-variant panel · ${num(perYear)} births a year · mix set on the babies page.` }),
+    head({ title: 'One page to hand over.', stand: 'A briefing to print and a letter to send, written from your numbers.', cut: 'storkone', action: h('button.btn.btn-ink.btn-lg', { type: 'button', onclick: () => window.print() }, 'Print the briefing') }),
 
     h('div.toolbar.no-print', {},
       h('label.field.grow', {}, h('span', {}, 'Programme name on the briefing'),
         h('input', { type: 'text', value: state.programme.name || '', placeholder: 'State newborn screening review',
           oninput: (e) => { setProgramme({ name: e.target.value }); document.querySelectorAll('[data-prog]').forEach((n) => { n.textContent = e.target.value || 'This programme'; }); } })),
-      h('button.btn.btn-red', { type: 'button', onclick: () => window.print() }, 'Print the briefing'),
       h('button.btn', { type: 'button', onclick: async () => {
         try { await navigator.clipboard.writeText(letter); toast('Letter copied'); } catch { toast('Select the letter and copy it'); }
       } }, 'Copy the letter'),
@@ -65,28 +62,28 @@ Prepared with Spotcheck (gnomAD v4.1.0, ClinVar 2026-10-11).`;
         ` screens about ${num(perYear)} births a year with a ${size}-variant second-tier panel.`),
       h('hr.rule-thick', { style: { margin: '16px 0' } }),
       h('div.stats', {},
-        stat(pct(d[worstPop] ?? 0, 1), `of disease alleles found in ${popLabel(worstPop).toLowerCase()} genomes — the worst-served group`, 'bad'),
-        stat(pct(Math.min(...pops.map((p) => dFair[p] ?? 0)), 1), `what ${size} variants chosen for the floor would reach there`, 'good'),
+        stat(pct(d[worstPop] ?? 0, 1), `of disease alleles found in ${popLabel(worstPop)} genomes — the worst-served group`, 'bad'),
+        stat(pct(Math.min(...pops.map((p) => dFair[p] ?? 0)), 1), `what ${size} variants chosen for everyone would reach there`, 'good'),
         stat(num(missNow * 10, missNow * 10 < 10 ? 1 : 0), 'babies over ten years whose screen finds nothing', 'bad'),
         stat(num(Math.abs(diff) * 10, Math.abs(diff) * 10 < 10 ? 1 : 0), diff >= 0
-          ? 'fewer of them if the same budget is chosen for the floor'
-          : 'more of them if the same budget is chosen for the floor — see the trade-off below',
+          ? 'fewer of them if the same budget is chosen for everyone'
+          : 'more of them if the same budget is chosen for everyone — see the trade-off below',
           diff >= 0 ? 'good' : 'bad')),
       h('div.cols2', { style: { marginTop: '26px' } },
         h('div', {},
           h('h3.hed.hed-s', {}, 'Detection by ancestry group'),
-          detectionChart(d, pops, { compare: dFair, compareName: 'same size, chosen for the floor' })),
+          detectionChart(d, pops, { compare: dFair, compareName: 'same size, chosen for everyone' })),
         h('div.vrule', {},
           h('h3.hed.hed-s', {}, 'First five variants to add'),
           h('ol.prose', { style: { paddingLeft: '1.2em' } }, nb.rows.slice(0, 5).map((r) => h('li', {},
-            h('b', {}, r.v.c), r.v.p ? ` (${r.v.p})` : '', ` — +${(100 * r.gainWorst).toFixed(1)} points for ${popLabel(nb.worst).toLowerCase()} genomes`))),
+            h('b', {}, r.v.c), r.v.p ? ` (${r.v.p})` : '', ` — +${(100 * r.gainWorst).toFixed(1)} points for ${popLabel(nb.worst)} genomes`))),
           h('p.meta', { style: { marginTop: '10px' } }, 'Ranked by what each adds to the group currently worst served.'))),
       h('div.boxout', { style: { marginTop: '24px' } },
         h('h3', {}, 'The trade-off, stated plainly'),
         h('p.prose', { style: { marginBottom: 0 } },
           `Over ten years this panel leaves about ${fine(missNow * 10)} babies with a screen that finds nothing, `,
-          `of whom about ${fine(worstNow * 10)} are ${popLabel(worstPop).toLowerCase()}-ancestry babies — a small count only because that group is a small share of these births. `,
-          `The same ${size} variants chosen to lift the floor leave about ${fine(missFair * 10)} undetected in total, `,
+          `of whom about ${fine(worstNow * 10)} are ${popLabel(worstPop)}-ancestry babies — a small count only because that group is a small share of these births. `,
+          `The same ${size} variants chosen for everyone leave about ${fine(missFair * 10)} undetected in total, `,
           `and about ${fine(worstFair * 10)} in that group. `,
           diff >= 0
             ? 'Here the fairer panel is better on both counts.'

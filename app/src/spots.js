@@ -167,11 +167,11 @@ export class SpotField {
       if (this.opts.labels) {
         const w = this.geom.blockW - this.geom.pad * 2;
         drawLabel(ctx, label(c.pop), c.x, w);
-        ctx.strokeStyle = 'rgba(29,32,48,0.26)';
+        ctx.strokeStyle = 'rgba(16,28,58,0.26)';
         ctx.beginPath(); ctx.moveTo(c.x, 30.5); ctx.lineTo(c.x + w, 30.5); ctx.stroke();
       }
       if (c !== this.columns[0]) {
-        ctx.strokeStyle = 'rgba(29,32,48,0.1)';
+        ctx.strokeStyle = 'rgba(16,28,58,0.1)';
         ctx.beginPath();
         ctx.moveTo(c.x - this.geom.pad, 6); ctx.lineTo(c.x - this.geom.pad, this.h - 4); ctx.stroke();
       }
@@ -200,7 +200,7 @@ function drawLabel(ctx, name, x, w) {
     lines.push(line);
     const fits = lines.length <= 2 && lines.every((l) => ctx.measureText(l).width <= w);
     if (fits || size === 10) {
-      ctx.fillStyle = 'rgba(29,32,48,0.82)';
+      ctx.fillStyle = 'rgba(16,28,58,0.82)';
       lines.slice(0, 2).forEach((l, i) => ctx.fillText(l, x, 12 + i * (size + 2)));
       return;
     }
@@ -213,20 +213,20 @@ function drawSpot(ctx, x, y, r, lit, hover) {
   if (lit > 0.02) {
     ctx.beginPath();
     ctx.arc(x, y, r * (hover ? 1.2 : 1) * (0.55 + 0.45 * lit), 0, Math.PI * 2);
-    ctx.fillStyle = `rgba(192, 57, 43, ${0.5 + 0.45 * lit})`;
+    ctx.fillStyle = `rgba(226, 56, 42, ${0.5 + 0.45 * lit})`;
     ctx.fill();
     // ink bleed into the fibre
-    ctx.strokeStyle = `rgba(163, 47, 34, ${0.3 * lit})`;
+    ctx.strokeStyle = `rgba(194, 42, 30, ${0.3 * lit})`;
     ctx.lineWidth = 1.6;
     ctx.beginPath(); ctx.arc(x, y, r * 1.18, 0, Math.PI * 2); ctx.stroke();
   }
   if (lit < 0.98) {
-    ctx.strokeStyle = `rgba(29, 32, 48, ${0.34 * (1 - lit)})`;
+    ctx.strokeStyle = `rgba(16,28,58, ${0.34 * (1 - lit)})`;
     ctx.lineWidth = 1.1;
     ctx.beginPath(); ctx.arc(x, y, r * 0.92, 0, Math.PI * 2); ctx.stroke();
   }
   if (hover) {
-    ctx.strokeStyle = 'rgba(29,32,48,0.9)';
+    ctx.strokeStyle = 'rgba(16,28,58,0.9)';
     ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.arc(x, y, r * 1.75, 0, Math.PI * 2); ctx.stroke();
   }

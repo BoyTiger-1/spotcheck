@@ -31,9 +31,7 @@ export default async function method({ root, panels }) {
   const epi = epidemiology(gene, OPT);
 
   root.append(h('div.page', {},
-    head({ kicker: 'Arithmetic, checks and limits', title: 'The arithmetic, the check, and what it cannot tell you.',
-      stand: 'Everything in Spotcheck comes out of two public datasets and about forty lines of arithmetic. Nothing is simulated and nothing is fitted to the result.',
-      cut: 'loupe' }),
+    head({ title: 'How the maths works.', stand: 'Two public datasets, about forty lines of arithmetic, a check against real patients, and the limits.', cut: 'press' }),
 
     h('section.band', {},
       h('h2.hed.hed-m', {}, 'The arithmetic'),
@@ -157,20 +155,20 @@ export default async function method({ root, panels }) {
     };
     for (let i = 0; i <= 5; i++) {
       const v = i / 5;
-      el('line', { x1: x(v), x2: x(v), y1: m.t - 6, y2: H - m.b, stroke: 'rgba(29,32,48,0.14)' });
+      el('line', { x1: x(v), x2: x(v), y1: m.t - 6, y2: H - m.b, stroke: 'rgba(16,28,58,0.14)' });
       el('text', { x: x(v), y: m.t - 12, 'text-anchor': 'middle', class: 'axis' }, `${Math.round(v * 100)}%`);
     }
     rows.forEach((r, i) => {
       const y = m.t + 14 + i * 34;
       el('text', { x: 0, y: y + 4, class: 'axis strong' }, `${r.name} · ${REGISTRY_LABEL[r.pop]}`);
-      el('line', { x1: x(Math.min(r.p1, r.o1)), x2: x(Math.max(r.p1, r.o1)), y1: y, y2: y, stroke: 'rgba(29,32,48,0.35)', 'stroke-width': 2 });
-      el('circle', { cx: x(r.o1), cy: y, r: 5.5, fill: '#1d2030' });
-      el('circle', { cx: x(r.p1), cy: y, r: 5.5, fill: '#c0392b' });
+      el('line', { x1: x(Math.min(r.p1, r.o1)), x2: x(Math.max(r.p1, r.o1)), y1: y, y2: y, stroke: 'rgba(16,28,58,0.35)', 'stroke-width': 2 });
+      el('circle', { cx: x(r.o1), cy: y, r: 5.5, fill: '#101c3a' });
+      el('circle', { cx: x(r.p1), cy: y, r: 5.5, fill: '#e2382a' });
       el('text', { x: W - m.r + 8, y: y + 4, class: 'axis' }, `${(100 * Math.abs(r.p1 - r.o1)).toFixed(0)} pts`);
     });
     return h('div', {}, svg, h('p.meta.strip-legend', {},
       h('span', {}, h('i.dot.found'), 'Spotcheck prediction from allele frequencies'),
-      h('span', {}, h('i.dot', { style: { background: '#1d2030' } }), 'observed in the CF Foundation registry'),
+      h('span', {}, h('i.dot', { style: { background: '#101c3a' } }), 'observed in the CF Foundation registry'),
       h('span.faint', {}, 'detection of at least one variant in people with CF')));
   }
 

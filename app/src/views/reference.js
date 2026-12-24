@@ -14,15 +14,13 @@ export default async function reference({ root, panels, index }) {
     .sort((a, b) => b.vus / (b.plp + b.vus) - a.vus / (a.plp + a.vus));
 
   root.append(h('div.page', {},
-    head({ kicker: 'Genes, variants and sources', title: 'Why the gap is there in the first place.',
-      stand: 'A panel can only carry variants somebody has seen and somebody has classified. Both of those steps have been uneven, and the unevenness is measurable in the same two files this tool runs on.',
-      aside: 'Counts below are from the bundled gnomAD v4.1.0 and ClinVar 2026-10-11 extracts for the eight genes.' }),
+    head({ title: 'Who is in the data.', stand: 'A panel can only carry variants somebody has seen and classified. Both steps have been uneven.', cut: 'loupe' }),
 
     h('div.workgrid', {},
       h('div', {},
         h('figure', {},
           chromosomeBar(rows, total),
-          h('figcaption', {}, h('b', {}, 'Figure 4. '), 'Chromosomes sampled in gnomAD v4.1.0, averaged over the eight bundled genes. The reference database behind every frequency-ranked panel is itself not evenly drawn.')),
+          h('figcaption', {}, h('b', {}, ''), 'Chromosomes sampled in gnomAD v4.1.0, averaged over the eight bundled genes. The reference database behind every frequency-ranked panel is itself not evenly drawn.')),
         h('div.scroller', { style: { marginTop: '18px' } }, h('table', {},
           h('thead', {}, h('tr', {}, h('th', {}, 'Ancestry group'), h('th.num', {}, 'Chromosomes sampled'), h('th.num', {}, 'Share of the database'))),
           h('tbody', {}, rows.map((r) => h('tr', {},
@@ -69,16 +67,16 @@ function chromosomeBar(rows, total) {
   smalls.forEach((g, j) => {
     const sx = (j + 0.5) * slot;
     svg.append(s('path', { d: `M${g.x + g.w / 2},${barY + barH} L${g.x + g.w / 2},${barY + barH + 16} L${sx},${labelY - 22} L${sx},${labelY - 13}`,
-      fill: 'none', stroke: 'rgba(29,32,48,.35)' }));
+      fill: 'none', stroke: 'rgba(16,28,58,.35)' }));
     svg.append(s('text', { x: sx, y: labelY, 'text-anchor': 'middle', class: 'axis strong' }, popShort(g.r.p)));
     svg.append(s('text', { x: sx, y: labelY + 15, 'text-anchor': 'middle', class: 'axis' }, `${(100 * g.r.share).toFixed(1)}%`));
   });
   seg.forEach((g) => {
     svg.append(s('rect', { x: g.x, y: barY, width: Math.max(0.8, g.w - 1.5), height: barH,
-      fill: g.i === 0 ? '#1d2030' : g.i % 2 ? 'rgba(29,32,48,.55)' : 'rgba(192,57,43,.78)' }));
+      fill: g.i === 0 ? '#101c3a' : g.i % 2 ? 'rgba(16,28,58,.55)' : 'rgba(226,56,42,.78)' }));
     if (g.w > 96) {
       svg.append(s('text', { x: g.x + 14, y: barY + 40, class: 'axis strong', style: 'fill:#f1e9db' }, popShort(g.r.p)));
-      svg.append(s('text', { x: g.x + 14, y: barY + 62, class: 'axis', style: 'fill:rgba(241,233,219,.82)' }, `${(100 * g.r.share).toFixed(1)}% of the database`));
+      svg.append(s('text', { x: g.x + 14, y: barY + 62, class: 'axis', style: 'fill:rgba(255,255,255,.82)' }, `${(100 * g.r.share).toFixed(1)}% of the database`));
     }
   });
   svg.append(s('text', { x: 0, y: 18, class: 'axis strong' }, `${Math.round(total).toLocaleString('en-US')} chromosomes, averaged over the eight bundled genes`));

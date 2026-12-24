@@ -2,7 +2,7 @@ import './styles/paper.css';
 import './styles/front.css';
 import './styles/tools.css';
 import { h } from './ui.js';
-import { masthead, rail, SECTIONS, groupOf, DATELINE } from './paper.js';
+import { topbar, footer, SECTIONS, groupOf } from './paper.js';
 import { state, subscribe } from './state.js';
 import { loadPanels, loadIndex } from './data.js';
 
@@ -24,12 +24,10 @@ const app = document.getElementById('app');
 let teardown = null;
 let railEl = null;
 
-let flagEl = null;
 function chrome() {
-  railEl = rail('');
-  flagEl = h('div.flag');
+  railEl = topbar('');
   const main = h('main', { id: 'main', tabindex: '-1' });
-  app.append(h('div.sheet', {}, masthead(), flagEl, h('div.frame', {}, railEl, main)));
+  app.append(railEl, main, footer());
   return main;
 }
 
@@ -45,18 +43,12 @@ async function render(main) {
   if (!views[path] && path) location.hash = '#/';
   teardown?.();
   teardown = null;
-  main.replaceChildren(h('p.meta', { style: { padding: '40px 0' } }, 'Setting the page…'));
-  railEl.replaceWith(railEl = rail(key));
+  main.replaceChildren(h('p.meta', { class: 'wrap', style: { padding: '40px 0' } }, 'Setting the page…'));
+  railEl.replaceWith(railEl = topbar(key));
   document.body.dataset.route = key || 'front';
   document.body.dataset.sec = groupOf(key).id;
   document.body.dataset.hue = groupOf(key).hue;
   const title = SECTIONS.find((s) => s.id === key)?.title ?? 'Front page';
-  const group = groupOf(key);
-  const note = SECTIONS.find((s) => s.id === key)?.note ?? '';
-  flagEl.replaceChildren(
-    h('span.flag-sec', {}, group.tab),
-    h('span.flag-title', {}, group.tab === title ? note : title),
-    h('span.flag-date', {}, DATELINE));
   document.title = key ? `${title} — Spotcheck` : 'Spotcheck — who does your screening panel miss?';
   try {
     const [{ default: view }, panels, index] = await Promise.all([views[key](), loadPanels(), loadIndex()]);
@@ -67,7 +59,7 @@ async function render(main) {
     if (!params.get('keep')) window.scrollTo({ top: 0, behavior: 'instant' });
   } catch (err) {
     console.error(err);
-    main.replaceChildren(h('div.page', {},
+    main.replaceChildren(h('div.page.wrap', { style: { paddingTop: '40px' } },
       h('p.kicker', {}, 'Stop press'),
       h('h1.hed.hed-l', {}, 'This section would not print.'),
       h('p.standfirst', {}, 'Something went wrong while building the page. The rest of the edition still works.'),

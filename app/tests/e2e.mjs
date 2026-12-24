@@ -195,7 +195,7 @@ test('a share link reopens the same panel', async () => {
   assert.equal(n, 3);
 });
 
-test('no horizontal overflow or dead rail on a phone', async () => {
+test('no sideways scroll on a phone, and the menu opens all six sections', async () => {
   const phone = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const p2 = await phone.newPage();
   const errs = [];
@@ -206,8 +206,13 @@ test('no horizontal overflow or dead rail on a phone', async () => {
     const over = await p2.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     assert.ok(over <= 2, `horizontal overflow of ${over}px on /${route}`);
   }
-  const tabs = await p2.$$eval('.tab-link', (n) => n.length);
+  const tabs = await p2.$$eval('.bar-link', (n) => n.length);
   assert.equal(tabs, 6);
+  assert.equal(await p2.isVisible('.bar-link'), false);
+  await p2.click('.bar-menu');
+  await p2.click('.bar-link >> text=Babies');
+  await p2.waitForTimeout(300);
+  assert.match(p2.url(), /#\/births/);
   assert.deepEqual(errs, []);
   await phone.close();
 });
@@ -225,19 +230,49 @@ test('keyboard reaches the controls and skip link', async () => {
   assert.ok(focusable > 10, `expected a workable number of controls, got ${focusable}`);
 });
 
-test('the front-page flight counts babies and re-prints when the panel changes', async () => {
+test('switching to the fairer panel puts bundles on storks in flight', async () => {
   await fresh();
-  await page.reload({ waitUntil: 'networkidle' }); // start the paper from its defaults
+  await page.reload({ waitUntil: 'networkidle' });
   await go('');
-  await page.waitForSelector('.hero .stork');
-  const storks = await page.$$eval('.hero .stork', (n) => n.length);
-  assert.ok(storks > 10, `expected a flock on the front page, got ${storks}`);
-  const read = async () => Number((await page.textContent('.hero-babies')).match(/and ([\d.]+) of them/)[1]);
-  const before = await read();
-  await page.click('text=The same number, chosen for everyone');
+  assert.equal(await page.$$eval('.hero .flight .bird', (n) => n.length), 10);
+  const carrying = () => page.$$eval('.hero .flight .bird[data-carry]', (n) => n.length);
+  const count = async () => Number((await page.textContent('.deck-n')).match(/\d+/)[0]);
+  const total = async () => Number((await page.textContent('.hero-babies')).match(/and ([\d.]+) of them/)[1]);
+  const [c0, n0, t0] = [await carrying(), await count(), await total()];
+  assert.equal(c0, 10 - n0, 'the storks and the huge figure must agree');
+  await page.click('text=Same number, chosen for everyone');
   await page.waitForTimeout(700);
-  const after = await read();
-  assert.notEqual(after, before, `changing the panel should re-print the babies line (${before} then ${after})`);
+  const [c1, n1, t1] = [await carrying(), await count(), await total()];
+  assert.ok(n1 < n0 && c1 === 10 - n1, `the worst-served group should gain bundles (${n0} then ${n1})`);
+  assert.ok(t1 > t0, 'the trade-off in total babies missed must stay on the page');
+});
+
+test('a variant added in the sky changes the flight and can be taken off, by keyboard', async () => {
+  await go('');
+  await page.reload({ waitUntil: 'networkidle' });
+  const total = () => page.textContent('.hero-babies');
+  const before = await total();
+  await page.focus('.deck-act .btn-ink');
+  const n0 = await page.$$eval('.hero .flight .bird[data-carry]', (n) => n.length);
+  for (let i = 0; i < 3; i++) { await page.keyboard.press('Enter'); await page.waitForTimeout(150); }
+  assert.ok(await page.$$eval('.hero .flight .bird[data-carry]', (n) => n.length) > n0);
+  for (let i = 0; i < 3; i++) await page.click('text=Take it off');
+  assert.equal(await total(), before);
+  assert.equal(await page.isVisible('text=Take it off'), false);
+});
+
+test('choosing a group brings its flight forward', async () => {
+  await go('');
+  await page.click('.lane >> text=Ashkenazi');
+  assert.match(await page.textContent('.deck-l'), /Ashkenazi Jewish/);
+  assert.equal(await page.$$eval('.hero .flight .bird[data-carry]', (n) => n.length), 10);
+});
+
+test('no page prints a stray null or undefined, with or without saved work', async () => {
+  for (const r of ['', 'births', 'yours', 'compare', 'lab', 'edition', 'births']) {
+    await go(r);
+    assert.doesNotMatch(await page.innerText('main'), /\b(null|undefined|NaN)\b/, `/${r}`);
+  }
 });
 
 let pass = 0;

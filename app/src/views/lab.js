@@ -1,5 +1,6 @@
 import { h, pct, popLabel, popShort, detectionChart, tableView, toast, download, num } from '../ui.js';
 import { head, band, art } from '../paper.js';
+import { ledeFlight } from '../sky.js';
 import { loadGene } from '../data.js';
 import { SpotField } from '../spots.js';
 import { state, setPanel, togglePanelVariant, useGene, savePanel, note, update, shareURL, applyShared, pinCompare } from '../state.js';
@@ -42,6 +43,7 @@ export default async function lab({ root, panels, index, params }) {
   const nextBox = h('div');
   const panelBox = h('div');
   let field = null;
+  const sky = ledeFlight();
 
   const preset = (p) => {
     remember();
@@ -59,6 +61,7 @@ export default async function lab({ root, panels, index, params }) {
     const worstPop = pops.reduce((a, p) => ((d[p] ?? 0) < (d[a] ?? 1) ? p : a), pops[0]);
     const worst = d[worstPop] ?? 0;
     const o = outcomes(worst);
+    sky.set(worstPop, worst, gene.disease);
 
     chartBox.replaceChildren(detectionChart(d, pops, { mode, compare: dSame, compareName: 'A fair panel of the same size', height: 26 }),
       h('p.meta', {}, h('i.detbar-mark', { style: { position: 'relative', display: 'inline-block', width: '2px', height: '11px', background: 'var(--gold)', marginRight: '6px' } }),
@@ -66,7 +69,7 @@ export default async function lab({ root, panels, index, params }) {
 
     statsBox.replaceChildren(
       statEl(String(panel.length), 'variants on this panel'),
-      statEl(pct(worst, 1), `found in ${popLabel(worstPop).toLowerCase()} genomes — the worst-served group`, 'bad'),
+      statEl(pct(worst, 1), `found in ${popLabel(worstPop)} genomes — the worst-served group`, 'bad'),
       statEl(pct(o.atLeastOne, 0), 'chance this panel sees ≥1 variant in an affected newborn there'),
       statEl(pct(Math.min(...pops.map((p) => dSame[p] ?? 0)), 1), 'what the same budget could reach there', 'good'));
 
@@ -94,10 +97,10 @@ export default async function lab({ root, panels, index, params }) {
       h('span.freq', {}, worstAf ? `${(100 * worstAf).toFixed(3)}%` : '—'))));
 
     panelBox.replaceChildren(panel.length
-      ? h('div', {}, panel.map((c) => {
+      ? h('div.panel-list', { tabindex: '0', 'aria-label': 'Variants on this panel' }, panel.map((c) => {
         const v = gene.variants.find((x) => x.c === c);
         return h('div.slat', {}, h('b', {}, c, v?.p ? h('span.meta', {}, ` ${v.p}`) : null),
-          h('button.btn.btn-ghost', { type: 'button', style: { fontSize: '10px', padding: '.3em .5em' }, onclick: () => { remember(); togglePanelVariant(c); paint(); } }, 'Drop'));
+          h('button.btn.btn-ghost', { type: 'button', style: { fontSize: '14px', padding: '.25em .7em' }, 'aria-label': `Drop ${c}`, onclick: () => { remember(); togglePanelVariant(c); paint(); } }, 'Drop'));
       }))
       : h('div.empty', {}, h('h3', {}, 'No variants yet'), h('p.meta', {}, 'Load a published panel above, or click rows in the table to add them.')));
 
@@ -115,9 +118,7 @@ export default async function lab({ root, panels, index, params }) {
     h('button.btn', { type: 'button', title: p.detail, onclick: () => preset(p) }, p.name));
 
   root.append(h('div.page', {},
-    head({ kicker: `Pick the variants · ${gene.disease}`, title: 'Work the panel, variant by variant.',
-      stand: 'Everything on this page recomputes as you click. The gold mark on each bar shows what the same number of variants could reach in that group if they had been chosen to lift the floor.',
-      aside: `${poolVariants(gene, opt()).length} modelled disease alleles in ${gene.gene} · ${index.genes[gene.gene].counts.plp} pathogenic ClinVar records, ${index.genes[gene.gene].counts.in_gnomad} of them seen in gnomAD` }),
+    head({ title: 'Pick the variants.', stand: `Add one, drop one, and watch who the ${gene.disease.toLowerCase()} screen starts to find.`, picture: sky.el }),
 
     h('div.toolbar', {},
       h('label.field', {}, h('span', {}, 'Gene'), h('select', { onchange: (e) => {

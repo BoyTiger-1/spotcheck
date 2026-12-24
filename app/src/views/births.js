@@ -1,6 +1,7 @@
 import { h, pct, popLabel, popShort, num, tableView, download, toast } from '../ui.js';
 import { head, band, art } from '../paper.js';
 import { flock } from '../flock.js';
+import { ledeFlight } from '../sky.js';
 import { loadGene } from '../data.js';
 import { state, update, note, setProgramme, setPanel } from '../state.js';
 import { births, normaliseMix, detection, buildPanel, epidemiology, outcomes, poolVariants, MAIN_POPS } from '../model.js';
@@ -27,6 +28,8 @@ export default async function birthsView({ root, panels, index }) {
   let perYear = state.programme.births || 50000;
   const mixBox = h('div.mixgrid');
   const out = h('div');
+  const fly = h('section.cohort');
+  const sky = ledeFlight();
 
   function paint() {
     const w = normaliseMix(state.mix);
@@ -40,17 +43,22 @@ export default async function birthsView({ root, panels, index }) {
     const perDecade = (x) => x * scale * 10;
     const yoursWorse = bFair.missed100k <= bNow.missed100k;
 
-    out.replaceChildren(
+    const low = rows.reduce((m, r) => (r.d < m.d ? r : m), rows[0]);
+    if (low) sky.set(low.pop, low.d, gene.disease);
+    fly.replaceChildren(
+      h('h2.hed.hed-m', {},
+        `${num(bNow.per100k * scale, 1)} babies a year are born with it. `,
+        h('span', { style: { color: 'var(--red-ink)' } }, `${num(bNow.missed100k * scale, 1)} of them get a screen that finds nothing.`)),
+      flock({
+        rows: rows.map((r) => ({ pop: r.pop, affected: perDecade(r.affected), missed: perDecade(r.missed) })),
+        total: perDecade(bNow.per100k), missed: perDecade(bNow.missed100k), unit: 'over ten years'
+      }));
+    out.replaceChildren(...[
       usingDefault ? h('p.meta', { style: { marginBottom: '12px' } },
         `Nothing was on the panel desk, so this page is using ${usingDefault}. `,
         h('a.jump', { href: '#/lab' }, 'Change the panel')) : null,
 
-      h('p.kicker', {}, `${num(perYear)} births a year · ${gene.disease}`),
-      h('h2.hed.hed-m', { style: { margin: '2px 0 10px' } },
-        `${num(bNow.per100k * scale, 1)} babies a year are born with it. `,
-        h('span', { style: { color: 'var(--red-ink)' } }, `${num(bNow.missed100k * scale, 1)} of them get a screen that finds nothing.`)),
-
-      h('div.versus.reprintable', { id: 'versus' },
+      h('div.versus', { id: 'versus' },
         h('div.versus-side', { 'data-tone': 'bad' },
           h('div.versus-v', {}, num(perDecade(bNow.missed100k), 1)),
           h('p.versus-u', {}, 'babies missed over ten years', h('br'), 'by the panel on your desk'),
@@ -58,21 +66,13 @@ export default async function birthsView({ root, panels, index }) {
         h('div.versus-mid', {}, 'against'),
         h('div.versus-side', { 'data-tone': yoursWorse ? 'bad' : 'good' },
           h('div.versus-v', {}, num(perDecade(bFair.missed100k), 1)),
-          h('p.versus-u', {}, 'babies missed over ten years', h('br'), 'by the same number of variants chosen for the floor'),
+          h('p.versus-u', {}, 'babies missed over ten years', h('br'), 'by the same number of variants chosen for everyone'),
           h('p.versus-l', {}, `${panel.length || 23} variants · worst-served group ${pct(worstOf(bFair), 1)}`))),
 
       h('p.meta', { style: { marginTop: '10px' } },
         yoursWorse
-          ? `In this mix the floor-first panel misses ${num(Math.abs(perDecade(bNow.missed100k - bFair.missed100k)), 1)} fewer babies over ten years as well as fewer in the worst-served group.`
-          : `In this mix the floor-first panel misses ${num(Math.abs(perDecade(bFair.missed100k - bNow.missed100k)), 1)} more babies over ten years, because it trades detection in the largest group for detection in the smallest. The gap between groups narrows; the total rises. That trade is a policy choice, and the flight below shows where it falls.`),
-
-      h('figure.reprintable', { id: 'flight', style: { marginTop: '24px' } },
-        flock({
-          rows: rows.map((r) => ({ pop: r.pop, affected: perDecade(r.affected), missed: perDecade(r.missed) })),
-          total: perDecade(bNow.per100k), missed: perDecade(bNow.missed100k), unit: 'over ten years'
-        }),
-        h('figcaption', {}, h('b', {}, 'Figure 3. The flight. '),
-          `Every stork carries the babies expected over ten years at ${num(perYear)} births a year in this ancestry mix. A stork flying empty is a baby whose screen comes back with nothing found — not a diagnosis, a missed chance to look.`)),
+          ? `In this mix the fairer panel misses ${num(Math.abs(perDecade(bNow.missed100k - bFair.missed100k)), 1)} fewer babies over ten years as well as fewer in the worst-served group.`
+          : `In this mix the fairer panel misses ${num(Math.abs(perDecade(bFair.missed100k - bNow.missed100k)), 1)} more babies over ten years, because it trades detection in the largest group for detection in the smallest. The gap between groups narrows; the total rises. That trade is a policy choice, and the flight above shows where it falls.`),
 
       h('div.stats', { style: { marginTop: '26px' } },
         stat(num(bNow.per100k, 1), 'affected births per 100,000 in this mix'),
@@ -91,26 +91,13 @@ export default async function birthsView({ root, panels, index }) {
 
       h('p.meta', { style: { marginTop: '12px' } },
         'Rates are q² within each ancestry group under Hardy–Weinberg, weighted by the mix above. ',
-        'A missed screen is one where the panel sees neither of the baby’s two disease alleles; in a real programme such a baby is usually reported as a negative screen.'));
-    reprint();
+        'A missed screen is one where the panel sees neither of the baby’s two disease alleles; in a real programme such a baby is usually reported as a negative screen.')].filter(Boolean));
     note(`Set a births mix for ${gene.gene}`, '#/births');
   }
 
   const panelLabel = () => (usingDefault ? usingDefault : `${state.panel.length} variants on your desk`);
   const worstOf = (b) => Math.min(...b.rows.filter((r) => r.weight > 0).map((r) => r.d));
   const poolSize = poolVariants(gene, opt).length;
-
-  /** The paper visibly re-prints when the figures change. */
-  function reprint() {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    for (const id of ['versus', 'flight']) {
-      const el = document.getElementById(id);
-      if (!el) continue;
-      el.classList.remove('reprinting');
-      void el.offsetWidth;
-      el.classList.add('reprinting');
-    }
-  }
 
   const stat = (v, l, tone) => h('div.stat', {}, h('div.stat-v', { 'data-tone': tone || null }, v), h('div.stat-l', {}, l));
 
@@ -122,9 +109,7 @@ export default async function birthsView({ root, panels, index }) {
   }
 
   root.append(h('div.page', {},
-    head({ kicker: `${gene.disease} · your birth cohort`, title: 'Percentages, counted as babies.',
-      stand: 'A detection rate is hard to argue with because it is abstract. Set the ancestry mix of the babies your programme screens and the same arithmetic comes out as children a year.',
-      cut: 'flying' }),
+    head({ title: 'Babies missed each year.', stand: `Set who you screen, and see how many ${gene.disease.toLowerCase()} screens find nothing.`, picture: sky.el }),
 
     h('div.toolbar', {},
       h('div.field.grow', {}, h('span', {}, 'Start from'),
@@ -134,6 +119,7 @@ export default async function birthsView({ root, panels, index }) {
           oninput: (e) => { perYear = Math.max(0, Number(e.target.value) || 0); setProgramme({ births: perYear }); paint(); } })),
       h('button.btn.btn-ghost.no-print', { type: 'button', onclick: () => window.print() }, 'Print this page')),
 
+    fly,
     h('div.workgrid', {},
       h('div', {}, out),
       h('aside', {},

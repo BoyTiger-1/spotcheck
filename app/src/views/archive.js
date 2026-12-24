@@ -14,7 +14,6 @@ export default async function archive({ root, panels, index, go }) {
   function paint() {
     if (!state.saved.length) {
       list.replaceChildren(h('div.empty', {},
-        h('img.cut', { src: art('volumes'), alt: '', style: { width: '220px', margin: '0 auto 10px' } }),
         h('h3', {}, 'Nothing saved yet'),
         h('p.meta', {}, 'Panels you save appear here, with the date and what they reached. Saving happens in this browser: no account, no server.'),
         h('div.btnrow', { style: { justifyContent: 'center', marginTop: '12px' } },
@@ -46,9 +45,7 @@ export default async function archive({ root, panels, index, go }) {
   }
 
   root.append(h('div.page', {},
-    head({ kicker: 'Kept in this browser', title: 'Everything you have kept.',
-      stand: 'Saved panels, what each reached, and a short record of what you did. All of it lives in this browser; clearing site data clears it.',
-      cut: 'volumes' }),
+    head({ title: 'My saved work.', stand: 'Saved panels and a short record of what you did. All of it stays in this browser.', cut: 'volumes' }),
     h('div.workgrid', {},
       h('div', {}, list,
         band('Your working record', 'The last things you did, most recent first.',
